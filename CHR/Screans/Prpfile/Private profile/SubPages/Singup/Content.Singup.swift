@@ -1,0 +1,797 @@
+import UIKit
+import Foundation
+
+class SINGIN_TITLE_CNT: UIView {
+
+    // MARK: Subviews
+
+    let Title = UILabel()
+
+    // MARK: Initialize
+
+    init(title: String) {
+        super.init(frame: .zero)
+        Configur(title: title)
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: Configuration
+
+    private func Configur(title: String) {
+
+        translatesAutoresizingMaskIntoConstraints = false
+        APPCOLOR.CurrentThem()
+
+        Title.translatesAutoresizingMaskIntoConstraints = false
+
+        let AttributedTitle = NSMutableAttributedString(string: title)
+
+        AttributedTitle.addAttribute(
+            .foregroundColor,
+            value: APPCOLOR.ContentColor,
+            range: NSRange(location: 0, length: (title as NSString).length)
+        )
+
+        let InRange = (title as NSString).range(of: "up")
+
+        if InRange.location != NSNotFound {
+            AttributedTitle.addAttribute(
+                .foregroundColor,
+                value: UIColor.treeGreen,
+                range: InRange
+            )
+        }
+
+        Title.attributedText = AttributedTitle
+        Title.textAlignment = .center
+        Title.font = UIFont.boldSystemFont(ofSize: 30)
+
+        addSubview(Title)
+
+        NSLayoutConstraint.activate([
+            Title.centerXAnchor.constraint(equalTo: centerXAnchor),
+            Title.centerYAnchor.constraint(equalTo: centerYAnchor),
+            Title.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 10),
+            Title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -10)
+        ])
+    }
+}
+
+
+// open a potel for resend working area
+// Apply the Varifing area click and change somthign while someone click the varification botten
+
+
+
+class SINGIN_CNT: UIView {
+
+    // MARK: - Subviews
+
+    let UsernameInput = UITextField()
+    let EmailInput = UITextField()
+    let PasswordInput = UITextField()
+    let ForgotpasswordINFO = UITextField()
+
+    let SignUpButton = UIButton(type: .system)
+    let ForgGotButton = UIButton(type: .system)
+
+    // MARK: - Initialize
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        Configur()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    // MARK: - Configuration
+    private func Configur() {
+
+        translatesAutoresizingMaskIntoConstraints = false
+        // backgroundColor = .white
+        // Username
+        styleInput(UsernameInput, placeholder: "Enter your username")
+        UsernameInput.autocapitalizationType = .none
+        UsernameInput.autocorrectionType = .no
+
+        // Email
+        styleInput(EmailInput, placeholder: "Enter your email")
+        EmailInput.keyboardType = .emailAddress
+        EmailInput.autocapitalizationType = .none
+        EmailInput.autocorrectionType = .no
+
+        // Password
+        styleInput(PasswordInput, placeholder: "Enter your password")
+        PasswordInput.isSecureTextEntry = true
+
+        // Forgot Password
+        ForgGotButton.translatesAutoresizingMaskIntoConstraints = false
+        ForgGotButton.setTitle("Forgot Password?", for: .normal)
+        ForgGotButton.setTitleColor(.systemBlue, for: .normal)
+        ForgGotButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 15)
+        
+        // Forgot Password Info
+        ForgotpasswordINFO.translatesAutoresizingMaskIntoConstraints = false
+        ForgotpasswordINFO.text = "if don't know your password."
+        ForgotpasswordINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+        ForgotpasswordINFO.font = UIFont.systemFont(ofSize: 12)
+        
+        let ForgotPasswordStack = UIStackView(
+            arrangedSubviews: [ForgotpasswordINFO , ForgGotButton]
+        )
+        
+        ForgotPasswordStack.translatesAutoresizingMaskIntoConstraints = false
+        ForgotPasswordStack.axis = .horizontal
+        ForgotPasswordStack.alignment = .center
+        ForgotPasswordStack.distribution = .fill
+        ForgotpasswordINFO.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        ForgGotButton.setContentHuggingPriority(.required, for: .horizontal)
+        ForgotPasswordStack.spacing = 8
+
+        addSubview(ForgotPasswordStack)
+
+        // Sign Up Button
+        SignUpButton.translatesAutoresizingMaskIntoConstraints = false
+        SignUpButton.setTitle("Sign Up", for: .normal)
+        SignUpButton.setTitleColor(.white, for: .normal)
+        SignUpButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 20)
+        SignUpButton.backgroundColor = .systemBlue
+        SignUpButton.layer.cornerRadius = 25
+        SignUpButton.clipsToBounds = true
+
+        // Add Subviews
+        addSubview(UsernameInput)
+        addSubview(EmailInput)
+        addSubview(PasswordInput)
+        addSubview(ForgGotButton)
+        addSubview(SignUpButton)
+
+        // Auto Layout
+        NSLayoutConstraint.activate([
+
+            // Username
+            UsernameInput.topAnchor.constraint(equalTo: topAnchor),
+            UsernameInput.leadingAnchor.constraint(equalTo: leadingAnchor),
+            UsernameInput.trailingAnchor.constraint(equalTo: trailingAnchor),
+            UsernameInput.heightAnchor.constraint(equalToConstant: 50),
+
+            // Email
+            EmailInput.topAnchor.constraint(equalTo: UsernameInput.bottomAnchor, constant: 15),
+            EmailInput.leadingAnchor.constraint(equalTo: leadingAnchor),
+            EmailInput.trailingAnchor.constraint(equalTo: trailingAnchor),
+            EmailInput.heightAnchor.constraint(equalToConstant: 50),
+
+            // Password
+            PasswordInput.topAnchor.constraint(equalTo: EmailInput.bottomAnchor, constant: 15),
+            PasswordInput.leadingAnchor.constraint(equalTo: leadingAnchor),
+            PasswordInput.trailingAnchor.constraint(equalTo: trailingAnchor),
+            PasswordInput.heightAnchor.constraint(equalToConstant: 50),
+
+            // Forgot Password
+            ForgGotButton.topAnchor.constraint(equalTo: PasswordInput.bottomAnchor, constant: 10),
+            ForgGotButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -5),
+            ForgGotButton.heightAnchor.constraint(equalToConstant: 30),
+            
+            // Forgot Password Stack
+            ForgotPasswordStack.topAnchor.constraint(
+                equalTo: PasswordInput.bottomAnchor,
+                constant: 5
+            ),
+
+            ForgotPasswordStack.trailingAnchor.constraint(
+                equalTo: trailingAnchor,
+                constant: -5
+            ),
+
+            ForgotPasswordStack.leadingAnchor.constraint(
+                equalTo: leadingAnchor,
+                constant: 10
+            ),
+
+            ForgotPasswordStack.heightAnchor.constraint(equalToConstant: 30),
+
+            // Sign Up
+            SignUpButton.topAnchor.constraint(
+                equalTo: ForgotPasswordStack.bottomAnchor,
+                constant: 15
+            ),
+
+            // Sign Up
+            SignUpButton.topAnchor.constraint(equalTo: ForgGotButton.bottomAnchor, constant: 15),
+            SignUpButton.leadingAnchor.constraint(equalTo: leadingAnchor , constant: 25),
+            SignUpButton.trailingAnchor.constraint(equalTo: trailingAnchor , constant: -25),
+            SignUpButton.heightAnchor.constraint(equalToConstant: 50),
+
+            // Bottom
+            SignUpButton.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    // MARK: - Helpers
+    private func styleInput(_ field: UITextField, placeholder: String) {
+
+        field.backgroundColor = APPCOLOR.LayoutToperColor
+        field.translatesAutoresizingMaskIntoConstraints = false
+
+        field.attributedPlaceholder = NSAttributedString(
+            string: placeholder,
+            attributes: [
+                .foregroundColor: APPCOLOR.SubContentColor.withAlphaComponent(0.5)
+            ]
+        )
+
+        field.borderStyle = .none
+        field.layer.cornerRadius = 25
+        field.clipsToBounds = true
+
+        field.leftView = UIView(
+            frame: CGRect(x: 0, y: 0, width: 15, height: 50)
+        )
+
+        field.leftViewMode = .always
+    }
+    
+    
+}
+
+@available(iOS 18.4, *)
+class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
+    let OTPfilds:[OTP_inputBox] = (0..<4).map {_ in OTP_inputBox()}
+    let OTPStack = UIStackView()
+    let VARIFICATIONBTN_LYT =  VARIFICATION_BTN_LYT()
+    
+    var onVarifingTapped: (()->Void)?
+    var onResetTapped: (() -> Void)?
+     
+    // for how many second you wont to run the resend
+    
+    private let ResetButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Resend OTP", for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
+        button.setTitleColor(UIColor(red: 0.10, green: 0.46, blue: 0.98, alpha: 1), for: .normal) // blue
+        return button
+    }()
+    
+    private let VarifingButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Verifying", for: .normal)
+        button.backgroundColor = .systemBlue
+        button.titleLabel?.font = .systemFont(ofSize: 14, weight: .bold)
+        button.layer.cornerRadius = 25
+        button.setTitleColor(.white, for: .normal)
+        return button
+    }()
+    
+    private let messageLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Resend code in "
+        label.font = .systemFont(ofSize: 14, weight: .regular)
+        label.textColor = UIColor(red: 0.29, green: 0.33, blue: 0.40, alpha: 1) // slate gray
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        return label
+    }()
+
+    private lazy var TimerStackview: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [messageLabel, ResetButton])
+        stack.axis = .horizontal
+        stack.alignment = .center
+        stack.distribution = .equalSpacing
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
+    }()
+   
+    
+
+    
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        Configur()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
+    }
+    
+    var CombineOTP: String {
+        OTPfilds.compactMap{ $0.text }.joined()
+    }
+    
+    func Configur(){
+        translatesAutoresizingMaskIntoConstraints = false
+        OTPStackConfigur()
+        TIMEconfiguration()
+    }
+    
+    
+    
+    func OTPStackConfigur(){
+        addSubview(OTPStack)
+        OTPStack.translatesAutoresizingMaskIntoConstraints = false
+        OTPStack.alignment = .center
+        OTPStack.axis = .horizontal
+        OTPStack.spacing = 12
+        OTPStack.distribution = .fillEqually
+        
+        NSLayoutConstraint.activate([
+                    OTPStack.topAnchor.constraint(equalTo: topAnchor , constant: 30),
+                    OTPStack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+                    OTPStack.trailingAnchor.constraint(equalTo: trailingAnchor , constant: -10),
+                    OTPStack.heightAnchor.constraint(equalToConstant: 60)
+        ])
+    
+                                    
+        for (index , OTPfild) in OTPfilds.enumerated() {
+
+            OTPfild.delegate = self
+            OTPfild.tag = index
+                    
+            OTPfild.translatesAutoresizingMaskIntoConstraints = false
+            OTPfild.keyboardType = .numberPad
+            OTPfild.textAlignment = .center
+            
+            OTPfild.backgroundColor = APPCOLOR.LayoutToperColor
+            OTPfild.font = .systemFont(ofSize: 24, weight: .bold)
+            OTPfild.textColor = APPCOLOR.ContentColor
+            OTPfild.textContainerInset = UIEdgeInsets(
+                top: 16,
+                left: 0,
+                bottom: 10,
+                right: 0
+            )
+            
+            OTPfild.layer.cornerRadius = 12
+            OTPfild.layer.borderWidth = 1
+            OTPfild.layer.borderColor = APPCOLOR.ContentColor.withAlphaComponent(0.3).cgColor
+            OTPfild.clipsToBounds = true
+            
+            OTPfild.autocorrectionType = .no
+            OTPfild.spellCheckingType = .no
+            
+            
+            OTPStack.addArrangedSubview(OTPfild)
+            NSLayoutConstraint.activate([
+                OTPfild.topAnchor.constraint(equalTo: OTPStack.topAnchor),
+                OTPfild.bottomAnchor.constraint(equalTo: OTPStack.bottomAnchor),
+            ])
+            
+            OTPfild.onPast = { [weak self] pastedText in
+                self!.HandlePaste(pastedText: pastedText)
+            }
+        }
+        
+    }
+    
+    private func TIMEconfiguration() {
+        addSubview(TimerStackview)
+        addSubview(VARIFICATIONBTN_LYT)
+        VARIFICATIONBTN_LYT.addSubview(VarifingButton)
+        VarifingButton.translatesAutoresizingMaskIntoConstraints = false
+        TimerStackview.translatesAutoresizingMaskIntoConstraints = false
+        NSLayoutConstraint.activate([
+            TimerStackview.topAnchor.constraint(equalTo: OTPStack.bottomAnchor),
+            TimerStackview.leadingAnchor.constraint(equalTo: leadingAnchor),
+            TimerStackview.trailingAnchor.constraint(equalTo: trailingAnchor),
+            TimerStackview.heightAnchor.constraint(equalToConstant: 50),
+            
+            
+            VARIFICATIONBTN_LYT.topAnchor.constraint(equalTo: TimerStackview.bottomAnchor , constant: 10),
+            VARIFICATIONBTN_LYT.leadingAnchor.constraint(equalTo: leadingAnchor),
+            VARIFICATIONBTN_LYT.trailingAnchor.constraint(equalTo: trailingAnchor),
+            VARIFICATIONBTN_LYT.heightAnchor.constraint(equalToConstant: 50),
+            
+                VarifingButton.topAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.topAnchor),
+                VarifingButton.leadingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.leadingAnchor , constant: 50),
+                VarifingButton.trailingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.trailingAnchor , constant: -50),
+                VarifingButton.bottomAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.bottomAnchor)
+        ])
+        
+        var TotalSeconds = 30
+        Timer.scheduledTimer( withTimeInterval: 1.0, repeats: true ) { [weak self] timer in
+            if(TotalSeconds > 0){
+                TotalSeconds -= 1
+                let minutes = TotalSeconds / 60
+                let seconds = TotalSeconds % 60
+
+                self!.messageLabel.text = String(
+                    format: "Resend OTP in %02d:%02d",
+                    minutes,
+                    seconds
+                )
+                
+                // Element configuration
+                self!.messageLabel.textColor = APPCOLOR.ContentColor
+                self!.ResetButton.setTitleColor(APPCOLOR.SubContentColor.withAlphaComponent(0.5), for: .normal)
+                self!.ResetButton.addAction(  UIAction { _ in  }, for: .touchUpInside )
+                
+                
+                
+            }else{
+                timer.invalidate()
+
+                // Element configuration
+                self!.messageLabel.textColor = APPCOLOR.SubContentColor.withAlphaComponent(0.5)
+                self!.messageLabel.text = String(format: "Now Resend ")
+                self!.ResetButton.setTitleColor(UIColor(red: 0.10, green: 0.46, blue: 0.98, alpha: 1), for: .normal)
+            }
+        }
+        
+        
+        ResetButton.addTarget(self, action: #selector(HandelResetTapped), for: .touchUpInside)
+        VarifingButton.addTarget(self, action: #selector(HandelVarifingTapped), for: .touchUpInside)
+    }
+    
+    
+    
+    
+    func textView( _ textView: UITextView, shouldChangeTextIn range: NSRange, replacementText text: String ) -> Bool {
+        
+        let currentText = textView.text ?? ""
+        let newLength = currentText.count + text.count - range.length
+        
+        return newLength <= 1
+    }
+    
+     func textViewDidChange(_ textView: UITextView) {
+        // when this one is run make sure that move +1 current position to next position
+        // recode the current position
+        
+        
+        let fild = textView as? OTP_inputBox
+        let index = fild?.tag
+         
+         if let text = textView.text, !text.isEmpty {
+             if (index! < 3){
+                 _ = OTPfilds[index! + 1].becomeFirstResponder()
+             }else{
+                 _ = OTPfilds[3].becomeFirstResponder()
+             }
+         }
+         
+         fild!.onAction = { [weak self] isAct in
+             guard let self = self else { return }
+             if isAct {
+                 if(index! > 0){
+                     _ = OTPfilds[index! - 1].becomeFirstResponder()
+                 }else{
+                     print("Run backword")
+                     _ = OTPfilds[0].becomeFirstResponder()
+                 }
+             }
+         }
+    }
+    
+    func HandlePaste(pastedText:String){
+        for (index , OTPfild) in OTPfilds.enumerated() {
+            let digits = String(pastedText[pastedText.index(pastedText.startIndex, offsetBy: index)])
+            OTPfild.text = digits
+        }
+    }
+    
+    func HendelReset(){
+        OTPfilds.forEach{$0.text = ""}
+    }
+    
+    
+    @objc private func HandelResetTapped() {
+        onResetTapped?()
+    }
+    
+    @objc private func HandelVarifingTapped() {
+
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.VarifingButton.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.VarifingButton.transform = .identity
+               }
+        }
+
+            onVarifingTapped?()
+        }
+    
+    
+    
+}
+
+
+
+
+
+
+
+@available(iOS 18.4, *)
+class OTP_inputBox: UITextView , UITextViewDelegate{
+       var onPast:( (String)->Void )?
+       var onAction: ( (Bool)->Void )?
+       var onStopAction: ((Bool)->Void)?
+    
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        print("User touched the OTP box")
+        onStopAction?(true)
+        super.touchesBegan(touches, with: event)
+    }
+    
+
+
+    @objc func UserSingleTap() {
+        print("User single tapped the OTP box")
+    }
+
+        override func paste(_ sender: Any?) {
+            if let past = UIPasteboard.general.string{
+                print(past)
+                onPast?(past)
+            }else{
+                super.paste(sender)
+            }
+            
+            return
+        }
+    
+        override func deleteBackward() {
+                onAction?(true)
+                super.deleteBackward()
+        }
+        
+        
+        override func becomeFirstResponder() -> Bool {
+            let react = super.becomeFirstResponder()
+            if (react){
+                layer.cornerRadius = 16
+                layer.borderColor = APPCOLOR.ContentColor.cgColor
+            }
+            return react
+        }
+        
+        override func resignFirstResponder() -> Bool {
+            let react = super.resignFirstResponder()
+
+            if (react) {
+                layer.cornerRadius = 12
+                layer.borderColor = APPCOLOR.ContentColor.withAlphaComponent(0.3).cgColor
+
+            }
+
+            return react
+        }
+
+    
+        
+}
+
+
+
+
+class SINGIN_DIVIDER_CNT: UIView {
+
+    // MARK: - Public
+    var title: String = "OR SIGN UP WITH" {
+        didSet { label.text = title }
+    }
+
+//    // MARK: - Subviews
+    private let leftLine = UIView()
+    private let rightLine = UIView()
+
+    private let label: UILabel = {
+        let l = UILabel()
+        l.font = .systemFont(ofSize: 13, weight: .medium)
+        l.textColor = UIColor(red: 0.45, green: 0.45, blue: 0.58, alpha: 1)
+        l.textAlignment = .center
+        l.setContentHuggingPriority(.required, for: .horizontal)
+        l.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return l
+    }()
+
+    private let stack: UIStackView = {
+        let s = UIStackView()
+        s.axis = .horizontal
+        s.alignment = .center
+        s.distribution = .fill
+        s.spacing = 12
+        s.translatesAutoresizingMaskIntoConstraints = false
+        return s
+    }()
+
+    // MARK: - Init
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+
+    // MARK: - Setup
+    private func setup() {
+        translatesAutoresizingMaskIntoConstraints = false
+        // backgroundColor = .blue
+        addSubview(stack)
+        
+        label.text = title
+        label.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.3)
+
+        let lineColor = APPCOLOR.ContentColor.withAlphaComponent(0.3)
+        [leftLine, rightLine].forEach {
+            $0.backgroundColor = lineColor
+            $0.heightAnchor.constraint(equalToConstant: 1).isActive = true
+        }
+
+        stack.addArrangedSubview(leftLine)
+        stack.addArrangedSubview(label)
+        stack.addArrangedSubview(rightLine)
+        
+
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor ),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            leftLine.widthAnchor.constraint(equalTo: rightLine.widthAnchor)
+        ])
+        
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: 20)
+    }
+}
+
+class SINGIN_OUSIDE_CNT: UIView {
+
+    // MARK: - Types
+    enum Provider: Int, CaseIterable {
+        case google, apple, instagram
+    }
+
+    // MARK: - Public
+    /// Called when an icon is tapped
+    var onTap: ((Provider) -> Void)?
+
+    // MARK: - Subviews
+    private let stack: UIStackView = {
+        let s = UIStackView()
+        s.axis = .horizontal
+        s.alignment = .center
+        s.distribution = .equalSpacing
+        s.translatesAutoresizingMaskIntoConstraints = false
+        return s
+    }()
+
+    // MARK: - Init
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setup()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setup()
+    }
+
+    // MARK: - Setup
+    private func setup() {
+        translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: topAnchor),
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            stack.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stack.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+            stack.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor),
+            // Controls the gap look: a fixed width spreads the icons evenly
+            stack.widthAnchor.constraint(equalTo: widthAnchor, multiplier: 0.7)
+        ])
+
+        Provider.allCases.forEach { provider in
+            stack.addArrangedSubview(makeButton(for: provider))
+        }
+    }
+
+    private func makeButton(for provider: Provider) -> UIButton {
+        let button = UIButton(type: .system)
+        button.tag = provider.rawValue
+        button.setImage(image(for: provider), for: .normal)
+        button.imageView?.contentMode = .scaleAspectFit
+        button.tintColor = (provider == .apple) ? .systemGray : nil
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.widthAnchor.constraint(equalToConstant: 44).isActive = true
+        button.heightAnchor.constraint(equalToConstant: 44).isActive = true
+        button.addTarget(self, action: #selector(buttonTapped(_:)), for: .touchUpInside)
+        return button
+    }
+
+    private func image(for provider: Provider) -> UIImage? {
+        switch provider {
+        case .google:
+            return UIImage(systemName: "playstation.logo")
+        case .apple:
+            return UIImage(systemName: "apple.logo")
+        case .instagram:
+            return UIImage(systemName: "xbox.logo")
+        }
+    }
+
+    // MARK: - Actions
+    @objc private func buttonTapped(_ sender: UIButton) {
+        guard let provider = Provider(rawValue: sender.tag) else { return }
+        onTap?(provider)
+    }
+
+    override var intrinsicContentSize: CGSize {
+        CGSize(width: UIView.noIntrinsicMetric, height: 44)
+    }
+}
+
+class SINGIN_ALTERNATIVE_CNT: UIView {
+
+    // Called when "Log in" is tapped
+    var onLoginTapped: (() -> Void)?
+
+    private let messageLabel: UILabel = {
+        let label = UILabel()
+        label.text = "Already have an account?"
+        label.font = .systemFont(ofSize: 17, weight: .regular)
+        label.textColor = UIColor(red: 0.29, green: 0.33, blue: 0.40, alpha: 1) // slate gray
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        return label
+    }()
+
+    private let loginButton: UIButton = {
+        let button = UIButton(type: .system)
+        button.setTitle("Log in", for: .normal)
+        button.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
+        button.setTitleColor(UIColor(red: 0.10, green: 0.46, blue: 0.98, alpha: 1), for: .normal) // blue
+        return button
+    }()
+
+    private lazy var stackView: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [messageLabel, loginButton])
+        stack.axis = .horizontal
+        stack.spacing = 6
+        stack.alignment = .center
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        return stack
+    }()
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        setupView()
+    }
+
+    required init?(coder: NSCoder) {
+        super.init(coder: coder)
+        setupView()
+    }
+
+    private func setupView() {
+        translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stackView)
+
+        NSLayoutConstraint.activate([
+            stackView.topAnchor.constraint(equalTo: topAnchor),
+            stackView.bottomAnchor.constraint(equalTo: bottomAnchor),
+            stackView.centerXAnchor.constraint(equalTo: centerXAnchor),
+            stackView.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor),
+            stackView.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor)
+        ])
+
+        loginButton.addTarget(self, action: #selector(loginTapped), for: .touchUpInside)
+    }
+    @objc private func loginTapped() {
+        onLoginTapped?()
+    }
+}

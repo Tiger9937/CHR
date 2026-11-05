@@ -15,32 +15,16 @@ class FileDownlode {
         }
         
         catch ErrorService.AllNetworkError.Usernetoff {
-            let (WentWorng, Retrybutton) = ERRORVIEW.Nointernet(
-                ErrorTitle: "No internet connection",
-                Description: "Your net is off please check your internet connection"
-            )
+            
         } catch ErrorService.AllNetworkError.InvalidURL {
-            let RequestError = ERRORVIEW.RequestError(
-                ErrorTitle: "InvalidURL",
-                Descrption: "Given url is not corect please give the valid URL"
-            )
-
+           
         } catch ErrorService.AllNetworkError.ServerError {
-            let RequestError = ERRORVIEW.RequestError(
-                ErrorTitle: "Server Error",
-                Descrption: "Server Not Responding for this url may server is close"
-            )
+            
         } catch ErrorService.AllNetworkError.ServerErrorCode(let statusCode) {
-            let BadRequest = ERRORVIEW.BadRequest(
-                ErroCode: "\(statusCode)",
-                ErroMessage: "THIS THINGS CANTBE PROSSEND"
-            )
+           
 
         } catch {
-            let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
-                ErrorTitle: "Somthing Went Worng",
-                Descrption: "Anable to connect to the server. We couldn't connect to our server right now If the problem continues, please try again later."
-            )
+           
         
         }
         return nil

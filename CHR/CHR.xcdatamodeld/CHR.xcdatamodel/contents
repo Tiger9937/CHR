@@ -20,6 +20,11 @@
         <attribute name="value" optional="YES" attributeType="String"/>
         <relationship name="address" optional="YES" maxCount="1" deletionRule="Nullify" destinationEntity="DataEntity" inverseName="items" inverseEntity="DataEntity"/>
     </entity>
+    <entity name="Owner" representedClassName="Owner" syncable="YES" codeGenerationType="class">
+        <attribute name="accesstoken" optional="YES" attributeType="String"/>
+        <attribute name="email" optional="YES" attributeType="String"/>
+        <attribute name="username" optional="YES" attributeType="String"/>
+    </entity>
     <entity name="Person" representedClassName="Person" syncable="YES">
         <attribute name="id_" optional="YES" attributeType="String"/>
         <attribute name="is_person_viewed" optional="YES" attributeType="Boolean" usesScalarValueType="YES"/>

@@ -338,11 +338,6 @@ class CHAT_CRUD {
         
         do {
             let AllOutgoingChats = try Context.fetch(Request)
-            print("****************")
-            AllOutgoingChats.forEach { chat in
-                print("Message:", chat.text)
-                print("Timestamp:" , chat.time_stamp)
-            }
             return AllOutgoingChats
         } catch {
             return []

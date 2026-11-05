@@ -5,7 +5,6 @@ class SCROLAREA {
     // item -> items
     // wraper -> wrap the items
     var VC : UIViewController
-    var btn: BUTTON_ACTIVITY!
     var scrollView: VarticalScrolling?
     // controle
     class VarticalScrolling: UIScrollView {

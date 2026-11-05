@@ -1,15 +1,13 @@
-import UIKit
-
-class ChatwindowVC: UIViewController {
-
-    var Shape: UI_SHAPE!
-    var Slider: UI_SLIDER!
-    var Scroll: SCROLAREA!
-    var Cards: CARD!
-
-    override func viewDidLoad() {
-        super.viewDidLoad()
-        Cards = CARD()
+//import UIKit
+//
+//class ChatwindowVC: UIViewController {
+//
+//    var Shape: UI_SHAPE!
+//    var Slider: UI_SLIDER!
+//    var Scroll: SCROLAREA!
+//
+//    override func viewDidLoad() {
+//        super.viewDidLoad()
         
 //        for i in 0...100{
 //            let arg = CARD.CardDising(
@@ -34,7 +32,7 @@ class ChatwindowVC: UIViewController {
 //        button.addTarget(self, action: #selector(toggleSlider), for: .touchUpInside)
 //
 //        view.addSubview(button)
-    }
+    // }
 
 //    @objc func toggleSlider() {
 //        let targetY = isOpen ? view.frame.height: view .frame.height - 300
@@ -45,4 +43,4 @@ class ChatwindowVC: UIViewController {
 //
 //        isOpen.toggle()
 //    }
-}
+// }
