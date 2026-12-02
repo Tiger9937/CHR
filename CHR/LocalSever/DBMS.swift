@@ -366,3 +366,8 @@ class CHAT_CRUD {
     }
     
 }
+
+
+class OWNER_CRUD {
+    
+}

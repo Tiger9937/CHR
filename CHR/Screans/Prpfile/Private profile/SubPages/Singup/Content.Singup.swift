@@ -1,5 +1,5 @@
 import UIKit
-import Foundation
+internal import Foundation
 
 class SINGIN_TITLE_CNT: UIView {
 
