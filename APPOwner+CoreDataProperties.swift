@@ -22,7 +22,7 @@ extension APPOwner {
     @NSManaged nonisolated public var email: String?
     @NSManaged nonisolated public var username: String?
     @NSManaged nonisolated public var password: String?
-    @NSManaged nonisolated public var id: String?
+    @NSManaged nonisolated public var id_: UUID?
 
 }
 

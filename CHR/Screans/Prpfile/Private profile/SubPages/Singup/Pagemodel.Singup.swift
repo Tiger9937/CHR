@@ -1,7 +1,8 @@
-//
-//  Pagemodel.Singup.swift
-//  CHR
-//
-//  Created by jagannath sahoo on 27/10/26.
-//
 
+struct OWNER_MODEL:Decodable{
+    let username:String
+    let email:String
+    let password:String
+    let accessToken:String
+    let id:String
+}

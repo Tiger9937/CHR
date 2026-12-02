@@ -97,7 +97,7 @@ class SINGIN_VC: UIViewController {
         let DividerCNT = SINGIN_DIVIDER_CNT()
         let OutsideLogCNT = SINGIN_OUSIDE_CNT()
         let AlternativeCNT = SINGIN_ALTERNATIVE_CNT()
-        let VerificationCNT =  EMAIL_VERIFICATION_CNT()
+        let VerificationCNT =  EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
         
         view.addSubview(GrupLYT)
         view.addSubview(AlternativLOG_LYT)
@@ -110,6 +110,25 @@ class SINGIN_VC: UIViewController {
         DividerLYT.addSubview(DividerCNT)
         OutsidelogLYT.addSubview(OutsideLogCNT)
         AlternativLOG_LYT.addSubview(AlternativeCNT)
+        
+        VerificationCNT.onResetTapped = {
+            return 300
+        }
+        
+        VerificationCNT.onVarifingTapped = { Data in print(Data)
+            if(Data == ""){
+                return 400
+            }else if(Data.count != 4){
+                return 420
+            }else if(Data == "1234"){ // worng otp
+                return 230
+            }else if(Data == "1233"){ // otp expier
+                return 220
+            }else{
+                return 200
+            }
+        }
+        
         
         NSLayoutConstraint.activate([
             GrupLYT.topAnchor.constraint(

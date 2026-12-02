@@ -244,9 +244,11 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     let OTPfilds:[OTP_inputBox] = (0..<4).map {_ in OTP_inputBox()}
     let OTPStack = UIStackView()
     let VARIFICATIONBTN_LYT =  VARIFICATION_BTN_LYT()
+    private var time: Timer?
+    private var TotalSeconds:Int
     
-    var onVarifingTapped: (()->Void)?
-    var onResetTapped: (() -> Void)?
+    var onVarifingTapped: ((String)->Int)?
+    var onResetTapped: (() -> Int)?
      
     // for how many second you wont to run the resend
     
@@ -288,12 +290,12 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
    
     
 
-    
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+    init(TotalSeconds: Int) {
+        self.TotalSeconds = TotalSeconds
+        super.init(frame: .zero)
+        TimeStart(GrantedSecond:TotalSeconds)
         Configur()
     }
-    
     required init?(coder: NSCoder) {
         fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
     }
@@ -306,6 +308,43 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         translatesAutoresizingMaskIntoConstraints = false
         OTPStackConfigur()
         TIMEconfiguration()
+    }
+    
+    func TimeStart(GrantedSecond:Int){
+        
+        TotalSeconds = GrantedSecond
+        time = Timer.scheduledTimer( withTimeInterval: 1.0, repeats: true ) { [weak self] timer in
+            if(self!.TotalSeconds > 0){
+                self!.TotalSeconds -= 1
+                let minutes = self!.TotalSeconds / 60
+                let seconds = self!.TotalSeconds % 60
+
+                self!.messageLabel.text = String(
+                    format: "Resend OTP in %02d:%02d",
+                    minutes,
+                    seconds
+                )
+                
+                // Element configuration
+                self!.messageLabel.textColor = APPCOLOR.ContentColor
+                self!.ResetButton.setTitleColor(APPCOLOR.SubContentColor.withAlphaComponent(0.5), for: .normal)
+                self!.ResetButton.addAction(  UIAction { _ in  }, for: .touchUpInside )
+                
+                
+                
+            }else{
+                timer.invalidate()
+
+                // Element configuration
+                self!.messageLabel.textColor = APPCOLOR.SubContentColor.withAlphaComponent(0.5)
+                self!.messageLabel.text = String(format: "Now Resend ")
+                self!.ResetButton.setTitleColor(UIColor(red: 0.10, green: 0.46, blue: 0.98, alpha: 1), for: .normal)
+            }
+        }
+    }
+    
+    func TimerStop(){
+        time?.invalidate()
     }
     
     
@@ -391,36 +430,6 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                 VarifingButton.bottomAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.bottomAnchor)
         ])
         
-        var TotalSeconds = 30
-        Timer.scheduledTimer( withTimeInterval: 1.0, repeats: true ) { [weak self] timer in
-            if(TotalSeconds > 0){
-                TotalSeconds -= 1
-                let minutes = TotalSeconds / 60
-                let seconds = TotalSeconds % 60
-
-                self!.messageLabel.text = String(
-                    format: "Resend OTP in %02d:%02d",
-                    minutes,
-                    seconds
-                )
-                
-                // Element configuration
-                self!.messageLabel.textColor = APPCOLOR.ContentColor
-                self!.ResetButton.setTitleColor(APPCOLOR.SubContentColor.withAlphaComponent(0.5), for: .normal)
-                self!.ResetButton.addAction(  UIAction { _ in  }, for: .touchUpInside )
-                
-                
-                
-            }else{
-                timer.invalidate()
-
-                // Element configuration
-                self!.messageLabel.textColor = APPCOLOR.SubContentColor.withAlphaComponent(0.5)
-                self!.messageLabel.text = String(format: "Now Resend ")
-                self!.ResetButton.setTitleColor(UIColor(red: 0.10, green: 0.46, blue: 0.98, alpha: 1), for: .normal)
-            }
-        }
-        
         
         ResetButton.addTarget(self, action: #selector(HandelResetTapped), for: .touchUpInside)
         VarifingButton.addTarget(self, action: #selector(HandelVarifingTapped), for: .touchUpInside)
@@ -476,10 +485,12 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     func HendelReset(){
         OTPfilds.forEach{$0.text = ""}
     }
-    
-    
+
     @objc private func HandelResetTapped() {
-        onResetTapped?()
+        let TotalTime = onResetTapped?() ?? 300
+        TotalSeconds = TotalTime
+        
+        TimeStart(GrantedSecond:TotalSeconds)
     }
     
     @objc private func HandelVarifingTapped() {
@@ -495,9 +506,42 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                    self.VarifingButton.transform = .identity
                }
         }
-
-            onVarifingTapped?()
+        
+        
+        let Result = onVarifingTapped?(CombineOTP)
+        if(Result == 400){
+            messageLabel.textColor = .systemYellow
+            messageLabel.text = "Plase Enter OTP"
+            TimerStop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                TimeStart(GrantedSecond: TotalSeconds - 3)
+            }
+        }else if(Result == 420){
+            messageLabel.textColor = .systemRed
+            messageLabel.text = "Enter 4 number of OTP"
+            TimerStop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                TimeStart(GrantedSecond: TotalSeconds - 3)
+            }
+        }else if(Result == 230){ // worng otp
+            TimerStop()
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                TimeStart(GrantedSecond: TotalSeconds - 3)
+            }
+            messageLabel.textColor = .systemYellow
+            messageLabel.text = "please enter the correct OTP"
+            
+        }else if(Result == 220){ // otp expi
+            TimerStop()
+            messageLabel.textColor = .systemYellow
+            messageLabel.text = "OTP Expired"
+            TimeStart(GrantedSecond: 4)
+            
+        }else if(Result == 200){
+            messageLabel.textColor = .systemGreen
+            messageLabel.text = "Verification successful"
         }
+    }
     
     
     

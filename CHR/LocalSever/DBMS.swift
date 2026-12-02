@@ -369,5 +369,92 @@ class CHAT_CRUD {
 
 
 class OWNER_CRUD {
+    let Context:NSManagedObjectContext
+    init() {
+        let context = (UIApplication.shared.delegate as! AppDelegate).persistentContainer.viewContext
+        self.Context = context
+    }
     
+    
+    private func fetchOWNER(_ id: UUID) throws -> APPOwner? {
+        let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
+        request.predicate = NSPredicate(format: "id_ == %@", id as CVarArg)
+        request.fetchLimit = 1
+        return try Context.fetch(request).first
+    }
+    
+    private func OWNER_Model_Created(id:UUID , email:String , password:String , username:String , accesstoken:String)->String{
+        do{
+            if try fetchOWNER(id) != nil {
+                    return "Owner of this id exists"
+            }
+            
+            let Owner = APPOwner(context: Context)
+            
+            Owner.email = email
+            Owner.password = password
+            Owner.username = username
+            Owner.accesstoken = accesstoken
+            Owner.id_ = id
+            
+            try Context.save()
+            
+            return "Owner Created successfull"
+        }catch{
+            Context.rollback()   // throw away the unsaved chat
+            return "SMS store unsuccessful: \(error)"
+        }
+    }
+    
+    
+    func OWNER_Model_Read() throws -> APPOwner? {
+        let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
+        request.fetchLimit = 1
+        return try Context.fetch(request).first
+    }
+    
+    func OWNER_Model_Update(id:UUID , email:String? = nil , password:String? = nil , username:String? = nil , accesstoken:String? = nil) throws->Bool {
+        
+        if let OwnerModelUpdate = try? fetchOWNER(id) {
+
+            if let email   { OwnerModelUpdate.email = email }
+            
+            
+            if let password  { OwnerModelUpdate.password = password }
+            
+            
+            if let accesstoken { OwnerModelUpdate.accesstoken = accesstoken }
+            
+            
+            if let username { OwnerModelUpdate.username = username}
+                        
+            do {
+                try Context.save()
+                return true
+            } catch {
+                return false
+                Context.rollback()
+            }
+
+        }
+        return false
+    }
+    
+    func OWNER_Model_Delete(id:UUID)->Bool{
+        do {
+            guard let owner = try fetchOWNER(id) else {
+                return false
+            }
+
+            Context.delete(owner)
+            try Context.save()
+            
+            return true
+        } catch {
+            Context.rollback()
+            return false
+        }
+    }
 }
+
+
