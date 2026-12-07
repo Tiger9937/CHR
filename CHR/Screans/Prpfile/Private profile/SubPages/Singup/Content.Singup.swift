@@ -73,10 +73,12 @@ class SINGIN_CNT: UIView {
     let UsernameInput = UITextField()
     let EmailInput = UITextField()
     let PasswordInput = UITextField()
-    let ForgotpasswordINFO = UITextField()
+    let FildINFO = UILabel()
 
     let SignUpButton = UIButton(type: .system)
     let ForgGotButton = UIButton(type: .system)
+    
+    var onClickSingup:((_ FildINFO:UILabel)->Void)?
 
     // MARK: - Initialize
 
@@ -98,38 +100,46 @@ class SINGIN_CNT: UIView {
         styleInput(UsernameInput, placeholder: "Enter your username")
         UsernameInput.autocapitalizationType = .none
         UsernameInput.autocorrectionType = .no
+        UsernameInput.textColor = APPCOLOR.ContentColor
+        
 
         // Email
         styleInput(EmailInput, placeholder: "Enter your email")
         EmailInput.keyboardType = .emailAddress
         EmailInput.autocapitalizationType = .none
         EmailInput.autocorrectionType = .no
+        EmailInput.textColor = APPCOLOR.ContentColor
 
         // Password
         styleInput(PasswordInput, placeholder: "Enter your password")
         PasswordInput.isSecureTextEntry = true
+        PasswordInput.textColor = APPCOLOR.ContentColor
 
         // Forgot Password
         ForgGotButton.translatesAutoresizingMaskIntoConstraints = false
         ForgGotButton.setTitle("Forgot Password?", for: .normal)
         ForgGotButton.setTitleColor(.systemBlue, for: .normal)
-        ForgGotButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 15)
+        ForgGotButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 14)
         
         // Forgot Password Info
-        ForgotpasswordINFO.translatesAutoresizingMaskIntoConstraints = false
-        ForgotpasswordINFO.text = "if don't know your password."
-        ForgotpasswordINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
-        ForgotpasswordINFO.font = UIFont.systemFont(ofSize: 12)
+        FildINFO.translatesAutoresizingMaskIntoConstraints = false
+        FildINFO.text = "if don't know your password."
+        FildINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+        FildINFO.font = UIFont.systemFont(ofSize: 12)
+        FildINFO.textAlignment = .left
+        FildINFO.numberOfLines = 1
+        
+        
+        
         
         let ForgotPasswordStack = UIStackView(
-            arrangedSubviews: [ForgotpasswordINFO , ForgGotButton]
+            arrangedSubviews: [FildINFO , ForgGotButton]
         )
         
         ForgotPasswordStack.translatesAutoresizingMaskIntoConstraints = false
         ForgotPasswordStack.axis = .horizontal
         ForgotPasswordStack.alignment = .center
-        ForgotPasswordStack.distribution = .fill
-        ForgotpasswordINFO.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        FildINFO.setContentHuggingPriority(.defaultLow, for: .horizontal)
         ForgGotButton.setContentHuggingPriority(.required, for: .horizontal)
         ForgotPasswordStack.spacing = 8
 
@@ -150,6 +160,8 @@ class SINGIN_CNT: UIView {
         addSubview(PasswordInput)
         addSubview(ForgGotButton)
         addSubview(SignUpButton)
+        
+
 
         // Auto Layout
         NSLayoutConstraint.activate([
@@ -174,31 +186,31 @@ class SINGIN_CNT: UIView {
 
             // Forgot Password
             ForgGotButton.topAnchor.constraint(equalTo: PasswordInput.bottomAnchor, constant: 10),
-            ForgGotButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -5),
+            ForgGotButton.trailingAnchor.constraint(equalTo: trailingAnchor , constant: 25),
             ForgGotButton.heightAnchor.constraint(equalToConstant: 30),
+            ForgGotButton.widthAnchor.constraint( equalTo: widthAnchor, multiplier: 0.5 ),
             
-            // Forgot Password Stack
+            FildINFO.topAnchor.constraint(equalTo: PasswordInput.bottomAnchor, constant: 10),
+            FildINFO.leadingAnchor.constraint(equalTo: leadingAnchor),
+
+            
+            
             ForgotPasswordStack.topAnchor.constraint(
                 equalTo: PasswordInput.bottomAnchor,
-                constant: 5
             ),
 
             ForgotPasswordStack.trailingAnchor.constraint(
                 equalTo: trailingAnchor,
-                constant: -5
             ),
 
             ForgotPasswordStack.leadingAnchor.constraint(
                 equalTo: leadingAnchor,
-                constant: 10
+                
             ),
-
-            ForgotPasswordStack.heightAnchor.constraint(equalToConstant: 30),
-
             // Sign Up
             SignUpButton.topAnchor.constraint(
                 equalTo: ForgotPasswordStack.bottomAnchor,
-                constant: 15
+                constant: 10
             ),
 
             // Sign Up
@@ -210,6 +222,8 @@ class SINGIN_CNT: UIView {
             // Bottom
             SignUpButton.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+        
+        SignUpButton.addTarget(self, action: #selector(HendelSingupClick), for: .touchUpInside)
     }
 
     // MARK: - Helpers
@@ -234,6 +248,82 @@ class SINGIN_CNT: UIView {
         )
 
         field.leftViewMode = .always
+    }
+    
+    
+    @objc func HendelSingupClick() {
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.SignUpButton.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.SignUpButton.transform = .identity
+               }
+        }
+        
+        
+        
+        
+        // when somthing is messing call it
+        FildINFO.text = "Enter: "
+
+        var MissingFields: [String] = []
+
+        if (UsernameInput.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true ){
+            MissingFields.append("Username")
+        }
+
+        if (EmailInput.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true ){
+            MissingFields.append("Email")
+        }else{
+            let email = EmailInput.text!.trimmingCharacters(in: .whitespacesAndNewlines)
+            let EmailRegex = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+            let isEmailValid = NSPredicate(format: "SELF MATCHES %@", EmailRegex)
+                    .evaluate(with: email)
+            if !isEmailValid {
+                FildINFO.text = "Enter a valid Email"
+                FildINFO.textColor = .systemRed
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [self] in
+                    FildINFO.text = "if don't know your password"
+                    FildINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+                }
+                return
+            }
+        }
+
+        if PasswordInput.text?.isEmpty ?? true {
+            MissingFields.append("Password")
+        }
+
+        if !MissingFields.isEmpty {
+            
+            FildINFO.textColor = .systemYellow
+            FildINFO.text! += MissingFields.joined(separator: ",")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [self] in
+                FildINFO.text = "if don't know your password"
+                FildINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+            }
+            return
+        }
+        
+        FildINFO.text = "if don't know your password"
+        FildINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+        
+        
+        // Create Owner
+        
+        
+        let Owner = OWNER_Serv().CreatOwner(
+            id: UUID(),
+            email: EmailInput.text!,
+            password: PasswordInput.text!,
+            username: UsernameInput.text!
+        )
+        
+        onClickSingup!(FildINFO)
     }
     
     
@@ -314,6 +404,7 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         
         TotalSeconds = GrantedSecond
         time = Timer.scheduledTimer( withTimeInterval: 1.0, repeats: true ) { [weak self] timer in
+            
             if(self!.TotalSeconds > 0){
                 self!.TotalSeconds -= 1
                 let minutes = self!.TotalSeconds / 60
@@ -542,15 +633,8 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
             messageLabel.text = "Verification successful"
         }
     }
-    
-    
-    
+
 }
-
-
-
-
-
 
 
 @available(iOS 18.4, *)

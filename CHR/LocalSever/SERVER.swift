@@ -158,14 +158,22 @@ class SMS_Serv {
 class OWNER_Serv{
     let owner = OWNER_CRUD()
     
-    func CreatOwner(id:UUID , email:String , password:String , accessToken:String){
+    func CreatOwner(id:UUID , email:String , password:String , username:String , accessToken: String? = nil )->Bool{
         
+        do{
+            try owner.OWNER_Model_Created(id: id, email: email, password: password,
+                                      username: username, accesstoken: accessToken ?? ""
+            )
+            return true
+        }catch{
+            return false
+        }
     }
     
     func GetOwner()throws->OWNER_MODEL?{
         
         if let owner = try owner.OWNER_Model_Read() {
-            return OWNER_MODEL(username: owner.username!, email: owner.email!, password: owner.password!, accessToken: owner.accesstoken!, id: "\(owner.id)")
+            return OWNER_MODEL(username: owner.username!, email: owner.email!, password: owner.password!, accessToken: owner.accesstoken!, id: "\(String(describing: owner.id_))")
         }
         
         return nil
@@ -187,7 +195,9 @@ class OWNER_Serv{
         return try owner.OWNER_Model_Update(id: id , password: password)
     }
     
-    
+    func DeleteOwner(){
+        owner.OWNER_Model_Delete()
+    }
 }
 
 

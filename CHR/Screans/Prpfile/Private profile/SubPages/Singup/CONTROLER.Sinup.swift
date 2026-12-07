@@ -11,7 +11,7 @@ struct Singin_LYTS {
     let DividerLYT        = SINGUP_DIVIDER_LYT()
     let ALTERNATIV_LYT     = SINGUP_ALTERNATIV_LYT()
     
-    // let SINGUP_INPUTS_LYT = SINGUP_INPUTS_LYT()
+    let SINGUPINPUTS_LYT = SINGUP_INPUTS_LYT()
     
 }
 
@@ -62,18 +62,15 @@ class SINGIN_VC: UIViewController {
     }
     
     
-    func Online(Emailid:String) async -> ALLCHATS_RES_LIST? {
+    func Online(Emailid:String) async -> OWNER_RES? {
         do {
-            // http://localhost:8000/Api/v1/users/OTPSendOnemail?userEmail=jagannathsahoo367900@gmail.com
-            
                 let data = try await internetcall.GET(
-                    URI: "\(ServerName.baseURL.rawValue)/users/OTPSendOnemail?userEmail=\(Emailid)"
+                    URI: "\(ServerName.baseURL.rawValue)users/OTPSendOnemail?userEmail=\(Emailid)"
                 )
                 let decoder = JSONDecoder()
                 decoder.keyDecodingStrategy = .convertFromSnakeCase
                 
-                return try decoder.decode(ALLCHATS_RES_LIST.self, from: data)
-                
+                return try decoder.decode(OWNER_RES.self, from: data)
         }
         catch {
             let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
@@ -90,45 +87,99 @@ class SINGIN_VC: UIViewController {
         let AlternativLOG_LYT = LYT.ALTERNATIV_LYT
         let DividerLYT =  LYT.DividerLYT
         let OutsidelogLYT = LYT.OUTSIDE_LOG_LYT
-        // let InputLYT  = LYT.SINGUP_INPUTS_LYT
+        let InputLYT  = LYT.SINGUPINPUTS_LYT
         
         
-        // let GrupCNT = SINGIN_CNT()
+        let SinginCNT = SINGIN_CNT()
         let DividerCNT = SINGIN_DIVIDER_CNT()
         let OutsideLogCNT = SINGIN_OUSIDE_CNT()
         let AlternativeCNT = SINGIN_ALTERNATIVE_CNT()
-        let VerificationCNT =  EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
+        
         
         view.addSubview(GrupLYT)
         view.addSubview(AlternativLOG_LYT)
         
-        // GrupLYT.addSubview(GrupCNT)
-        GrupLYT.addSubview(VerificationCNT)
+        GrupLYT.addSubview(InputLYT)
         GrupLYT.addSubview(DividerLYT)
         GrupLYT.addSubview(OutsidelogLYT)
         
+        InputLYT.addSubview(SinginCNT)
         DividerLYT.addSubview(DividerCNT)
         OutsidelogLYT.addSubview(OutsideLogCNT)
         AlternativLOG_LYT.addSubview(AlternativeCNT)
         
-        VerificationCNT.onResetTapped = {
-            return 300
+        
+        
+        SinginCNT.onClickSingup = { FildINFO in
+            let Owner = OWNER_Serv()
+            do{
+                // Owner.DeleteOwner()
+                let OwnerResult = try Owner.GetOwner()
+                print(OwnerResult ?? "Not ok")
+                
+                
+//                Task{
+//                    FildINFO.text = "Loading..."
+//                    FildINFO.textColor = .systemMint
+//                    
+//                    guard let isSendDone = await self.Online(Emailid: OwnerResult?.email ?? "") else {
+//                        FildINFO.text = "OTP sending  failed"
+//                        FildINFO.textColor = .systemRed
+//                        return
+//                    }
+//                    
+//                    await MainActor.run {
+//                            if isSendDone.success {
+//                                FildINFO.text = "OTP sending successful"
+//                                FildINFO.textColor = .systemGreen
+//                                let VerificationCNT =  EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
+//
+//                                SinginCNT.removeFromSuperview()
+//                                InputLYT.addSubview(VerificationCNT)
+//                                
+//                                NSLayoutConstraint.activate([
+//                                    VerificationCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor , constant: -20),
+//                                    VerificationCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
+//                                    VerificationCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
+//                                    VerificationCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
+//                                    InputLYT.heightAnchor.constraint( equalTo: GrupLYT.heightAnchor, multiplier: 0.54
+//                                    )
+//                                ])
+//                            } else {
+//                                FildINFO.text = "OTP sending  failed"
+//                                FildINFO.textColor = .systemRed
+//                            }
+//                    }
+//                    
+//                }
+                
+                
+                
+            }catch{}
         }
         
-        VerificationCNT.onVarifingTapped = { Data in print(Data)
-            if(Data == ""){
-                return 400
-            }else if(Data.count != 4){
-                return 420
-            }else if(Data == "1234"){ // worng otp
-                return 230
-            }else if(Data == "1233"){ // otp expier
-                return 220
-            }else{
-                return 200
-            }
-        }
         
+        
+        
+        
+//        VerificationCNT.onResetTapped = {
+//            return 300
+//        }
+//        
+//        VerificationCNT.onVarifingTapped = { Data in print(Data)
+//            if(Data == ""){
+//                return 400
+//            }else if(Data.count != 4){
+//                return 420
+//            }else if(Data == "1234"){ // worng otp
+//                return 230
+//            }else if(Data == "1233"){ // otp expier
+//                return 220
+//            }else{
+//                return 200
+//            }
+//        }ja
+       
         
         NSLayoutConstraint.activate([
             GrupLYT.topAnchor.constraint(
@@ -138,25 +189,25 @@ class SINGIN_VC: UIViewController {
             GrupLYT.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
             GrupLYT.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
             
-//            GrupCNT.topAnchor.constraint(equalTo: GrupLYT.topAnchor, constant: 20),
-//            GrupCNT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
-//            GrupCNT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
+            InputLYT.topAnchor.constraint(equalTo: GrupLYT.topAnchor, constant: 20),
+            InputLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor , constant: 20),
+            InputLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor , constant: -20),
             
-            VerificationCNT.topAnchor.constraint(equalTo:GrupLYT.topAnchor ),
-            VerificationCNT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
-            VerificationCNT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
-            VerificationCNT.heightAnchor.constraint(equalToConstant: 200),
+                SinginCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor),
+                SinginCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
+                SinginCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
+                SinginCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
             
-            DividerLYT.topAnchor.constraint(equalTo: VerificationCNT.bottomAnchor, constant: 10),
+            DividerLYT.topAnchor.constraint(equalTo: InputLYT.bottomAnchor, constant: 20),
             DividerLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
             DividerLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
-            DividerLYT.heightAnchor.constraint(equalToConstant: 50),
             
-                DividerCNT.topAnchor.constraint(equalTo: VerificationCNT.bottomAnchor, constant: 25),
-                DividerCNT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
-                DividerCNT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
+                DividerCNT.topAnchor.constraint(equalTo: DividerLYT.topAnchor, ),
+                DividerCNT.leadingAnchor.constraint(equalTo: DividerLYT.leadingAnchor),
+                DividerCNT.trailingAnchor.constraint(equalTo: DividerLYT.trailingAnchor),
+                DividerCNT.bottomAnchor.constraint(equalTo: DividerLYT.bottomAnchor),
             
-            OutsidelogLYT.topAnchor.constraint(equalTo:DividerLYT.bottomAnchor , constant: 10),
+            OutsidelogLYT.topAnchor.constraint(equalTo: DividerLYT.bottomAnchor , constant: 10),
             OutsidelogLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
             OutsidelogLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
             OutsidelogLYT.bottomAnchor.constraint(equalTo: GrupLYT.bottomAnchor, constant: -10),

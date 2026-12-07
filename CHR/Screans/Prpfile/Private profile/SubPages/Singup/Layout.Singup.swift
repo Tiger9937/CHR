@@ -41,7 +41,7 @@ class SINGUP_GROUP_LYT: UIView{
     }
 }
 
-class SINGUP_INPUTS_LYT: UIStackView{
+class SINGUP_INPUTS_LYT: UIView{
     override init(frame: CGRect) {
         super.init(frame: frame)
         Configur()
@@ -52,11 +52,6 @@ class SINGUP_INPUTS_LYT: UIStackView{
     }
     
     private func Configur() {
-        axis = .vertical
-        alignment = .fill
-        distribution = .fill
-        spacing = 10
-        
         translatesAutoresizingMaskIntoConstraints = false
         layer.cornerRadius = 15
         clipsToBounds = true
@@ -135,3 +130,20 @@ class SINGUP_ALTERNATIV_LYT: UIView{
     }
 }
 
+
+class POPUP_LYT: UIView{
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        Configur()
+    }
+    
+    required init?(coder: NSCoder) {
+        fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
+    }
+    
+    private func Configur() {
+        translatesAutoresizingMaskIntoConstraints = false
+  // backgroundColor = .green
+        layer.cornerRadius = 15
+    }
+}

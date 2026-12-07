@@ -376,33 +376,30 @@ class OWNER_CRUD {
     }
     
     
-    private func fetchOWNER(_ id: UUID) throws -> APPOwner? {
+    private func fetchOWNER() throws -> APPOwner? {
         let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
-        request.predicate = NSPredicate(format: "id_ == %@", id as CVarArg)
         request.fetchLimit = 1
         return try Context.fetch(request).first
     }
     
-    private func OWNER_Model_Created(id:UUID , email:String , password:String , username:String , accesstoken:String)->String{
+     func OWNER_Model_Created(id:UUID , email:String , password:String , username:String , accesstoken:String)throws{
+         if (try fetchOWNER() != nil) {
+                 print("Not ok" , try fetchOWNER() != nil)
+                 return
+         }
         do{
-            if try fetchOWNER(id) != nil {
-                    return "Owner of this id exists"
-            }
+                let Owner = APPOwner(context: Context)
+                Owner.email = email
+                Owner.password = password
+                Owner.username = username
+                Owner.accesstoken = accesstoken
+                Owner.id_ = id
+                
+                try Context.save()
             
-            let Owner = APPOwner(context: Context)
-            
-            Owner.email = email
-            Owner.password = password
-            Owner.username = username
-            Owner.accesstoken = accesstoken
-            Owner.id_ = id
-            
-            try Context.save()
-            
-            return "Owner Created successfull"
         }catch{
             Context.rollback()   // throw away the unsaved chat
-            return "SMS store unsuccessful: \(error)"
+           throw error
         }
     }
     
@@ -415,7 +412,7 @@ class OWNER_CRUD {
     
     func OWNER_Model_Update(id:UUID , email:String? = nil , password:String? = nil , username:String? = nil , accesstoken:String? = nil) throws->Bool {
         
-        if let OwnerModelUpdate = try? fetchOWNER(id) {
+        if let OwnerModelUpdate = try? fetchOWNER() {
 
             if let email   { OwnerModelUpdate.email = email }
             
@@ -432,17 +429,17 @@ class OWNER_CRUD {
                 try Context.save()
                 return true
             } catch {
-                return false
                 Context.rollback()
+                return false
             }
 
         }
         return false
     }
     
-    func OWNER_Model_Delete(id:UUID)->Bool{
+    func OWNER_Model_Delete()->Bool{
         do {
-            guard let owner = try fetchOWNER(id) else {
+            guard let owner = try fetchOWNER() else {
                 return false
             }
 
