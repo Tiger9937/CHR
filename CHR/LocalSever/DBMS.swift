@@ -376,15 +376,15 @@ class OWNER_CRUD {
     }
     
     
-    private func fetchOWNER() throws -> APPOwner? {
+    private func fetchOWNER(id:UUID) throws -> APPOwner? {
         let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
+        request.predicate = NSPredicate(format: "id_ == %@", id as CVarArg)
         request.fetchLimit = 1
         return try Context.fetch(request).first
     }
     
      func OWNER_Model_Created(id:UUID , email:String , password:String , username:String , accesstoken:String)throws{
-         if (try fetchOWNER() != nil) {
-                 print("Not ok" , try fetchOWNER() != nil)
+         if (try fetchOWNER(id: id) != nil) {
                  return
          }
         do{
@@ -396,7 +396,6 @@ class OWNER_CRUD {
                 Owner.id_ = id
                 
                 try Context.save()
-            
         }catch{
             Context.rollback()   // throw away the unsaved chat
            throw error
@@ -412,7 +411,7 @@ class OWNER_CRUD {
     
     func OWNER_Model_Update(id:UUID , email:String? = nil , password:String? = nil , username:String? = nil , accesstoken:String? = nil) throws->Bool {
         
-        if let OwnerModelUpdate = try? fetchOWNER() {
+        if let OwnerModelUpdate = try? fetchOWNER(id: id) {
 
             if let email   { OwnerModelUpdate.email = email }
             
@@ -437,9 +436,9 @@ class OWNER_CRUD {
         return false
     }
     
-    func OWNER_Model_Delete()->Bool{
+    func OWNER_Model_Delete(id:UUID)->Bool{
         do {
-            guard let owner = try fetchOWNER() else {
+            guard let owner = try fetchOWNER(id: id) else {
                 return false
             }
 

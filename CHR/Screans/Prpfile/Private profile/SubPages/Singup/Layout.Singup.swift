@@ -125,25 +125,94 @@ class SINGUP_ALTERNATIV_LYT: UIView{
     
     private func Configur() {
         translatesAutoresizingMaskIntoConstraints = false
-  // backgroundColor = .green
-        layer.cornerRadius = 15
+        // backgroundColor = APPCOLOR.LayoutToperColor
+        layer.cornerRadius = 25
     }
 }
 
 
-class POPUP_LYT: UIView{
-    override init(frame: CGRect) {
-        super.init(frame: frame)
+class POPUP_LYT: UIView {
+
+    private let ParentView: UIView
+
+    init(ParentView: UIView) {
+        self.ParentView = ParentView
+        super.init(frame: .zero)
         Configur()
+        ShowAnimation()
     }
-    
+
     required init?(coder: NSCoder) {
-        fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
+        fatalError("POPUP_LYT has not been implemented")
     }
-    
+
     private func Configur() {
         translatesAutoresizingMaskIntoConstraints = false
-  // backgroundColor = .green
-        layer.cornerRadius = 15
+        backgroundColor = APPCOLOR.LayoutToperColor
+        layer.cornerRadius = 25
+        layer.borderWidth = 0.40
+        layer.borderColor = APPCOLOR.ContentColor.withAlphaComponent(0.2).cgColor
+        let BlurMode: UIBlurEffect.Style = APPCOLOR.Islight
+            ? .systemChromeMaterial
+            : .systemUltraThinMaterialDark
+
+        let BlurEffect = UIBlurEffect(style: BlurMode)
+        let BlurView = UIVisualEffectView(effect: BlurEffect)
+        BlurView.translatesAutoresizingMaskIntoConstraints = false
+        BlurView.alpha = 0.95
+        ParentView.addSubview(BlurView)
+        ParentView.addSubview(self)
+
+        NSLayoutConstraint.activate([
+            centerXAnchor.constraint(equalTo: ParentView.centerXAnchor),
+            centerYAnchor.constraint(equalTo: ParentView.centerYAnchor),
+            leadingAnchor.constraint(equalTo: ParentView.leadingAnchor, constant: 20),
+            trailingAnchor.constraint(equalTo: ParentView.trailingAnchor, constant: -20),
+            
+            BlurView.topAnchor.constraint(equalTo: ParentView.topAnchor),
+            BlurView.bottomAnchor.constraint(equalTo: ParentView.bottomAnchor),
+            BlurView.leadingAnchor.constraint(equalTo: ParentView.leadingAnchor),
+            BlurView.trailingAnchor.constraint(equalTo: ParentView.trailingAnchor)
+        ])
     }
+    private func ShowAnimation() {
+
+            alpha = 0
+            transform = CGAffineTransform(scaleX: 0.85, y: 0.85)
+
+            UIView.animate(
+                withDuration: 0.40,
+                delay: 0,
+                options: [.curveEaseOut]
+            ) {
+            }
+
+            UIView.animate(
+                withDuration: 0.55,
+                delay: 0,
+                usingSpringWithDamping: 0.78,
+                initialSpringVelocity: 0.4,
+                options: [.curveEaseOut]
+            ) {
+                self.alpha = 1
+                self.transform = .identity
+            }
+        }
 }
+
+    class SINGUP_POPUP_USERCONTENT_LYT: UIView{
+        override init(frame: CGRect) {
+            super.init(frame: frame)
+            Configur()
+        }
+        
+        required init?(coder: NSCoder) {
+            fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
+        }
+        
+        private func Configur() {
+            translatesAutoresizingMaskIntoConstraints = false
+    // backgroundColor = .green
+            layer.cornerRadius = 15
+        }
+    }

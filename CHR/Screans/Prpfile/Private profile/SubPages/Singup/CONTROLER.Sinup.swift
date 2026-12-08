@@ -8,10 +8,11 @@ struct Singin_LYTS {
     let HEADER_LYT             = SINGUP_HEADER_LYT()
     let GRUP_LYT           = SINGUP_GROUP_LYT()
     let OUTSIDE_LOG_LYT    = SINGUP_OUTSIDE_LOG_LYT()
-    let DividerLYT        = SINGUP_DIVIDER_LYT()
+    let DividerLYT         = SINGUP_DIVIDER_LYT()
     let ALTERNATIV_LYT     = SINGUP_ALTERNATIV_LYT()
     
-    let SINGUPINPUTS_LYT = SINGUP_INPUTS_LYT()
+    let SINGUPINPUTS_LYT   = SINGUP_INPUTS_LYT()
+    // let POPUPLYT           = POPUP_LYT(ParentView: <#UIView#>)
     
 }
 
@@ -108,14 +109,30 @@ class SINGIN_VC: UIViewController {
         OutsidelogLYT.addSubview(OutsideLogCNT)
         AlternativLOG_LYT.addSubview(AlternativeCNT)
         
-        
+        SinginCNT.onPopup = { [self] in
+            let popUpCNT = SINGINPOPUP_CNT(title: "Existing Accounts")
+            let PopupLYT = POPUP_LYT(ParentView: view)
+            PopupLYT.addSubview(popUpCNT)
+            NSLayoutConstraint.activate([
+                popUpCNT.topAnchor.constraint(equalTo: PopupLYT.topAnchor , constant: 20),
+                popUpCNT.leadingAnchor.constraint(equalTo: PopupLYT.leadingAnchor , constant: 20),
+                popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
+                popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20)
+            ])
+        }
         
         SinginCNT.onClickSingup = { FildINFO in
             let Owner = OWNER_Serv()
             do{
-                // Owner.DeleteOwner()
-                let OwnerResult = try Owner.GetOwner()
-                print(OwnerResult ?? "Not ok")
+                
+                
+                
+                
+//                let OwnerResult = try Owner.GetOwner()
+//                if((OwnerResult) != nil){
+//                    Owner.DeleteOwner(id: OwnerResult!.id)
+//                }
+               
                 
                 
 //                Task{

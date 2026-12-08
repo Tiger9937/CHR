@@ -79,6 +79,7 @@ class SINGIN_CNT: UIView {
     let ForgGotButton = UIButton(type: .system)
     
     var onClickSingup:((_ FildINFO:UILabel)->Void)?
+    var onPopup:(()->Void)?
 
     // MARK: - Initialize
 
@@ -264,7 +265,8 @@ class SINGIN_CNT: UIView {
                }
         }
         
-        
+        onPopup!()
+
         
         
         // when somthing is messing call it
@@ -323,7 +325,8 @@ class SINGIN_CNT: UIView {
             username: UsernameInput.text!
         )
         
-        onClickSingup!(FildINFO)
+        
+        // onClickSingup!(FildINFO)
     }
     
     
@@ -922,4 +925,184 @@ class SINGIN_ALTERNATIVE_CNT: UIView {
     @objc private func loginTapped() {
         onLoginTapped?()
     }
+}
+
+
+class SINGINPOPUP_CNT:UIView{
+    let Popup_Title = UILabel()
+    let Popup_Description = UILabel()
+    let Popup_Username = UILabel()
+    let Popup_UserEmail = UILabel()
+    private var Popup_Useravtar: UIImage?
+   //  var Popup_UserIgnoreBTN = UIButton(type: .system)
+    // let Popup_usercontinueBTN = UIButton()
+    let Popup_userLYT = SINGUP_POPUP_USERCONTENT_LYT()
+    
+    private func PopupTAG() -> UIView {
+
+        let TitleWithDescription = UIView()
+        
+//        TitleWithDescription.backgroundColor = .systemYellow
+        TitleWithDescription.translatesAutoresizingMaskIntoConstraints = false
+
+        // MARK: - Title
+
+        Popup_Title.text = "Existing Accounts"
+        Popup_Title.textColor = APPCOLOR.ContentColor
+        Popup_Title.textAlignment = .left
+        Popup_Title.font = .systemFont(ofSize: 20, weight: .bold)
+        Popup_Title.translatesAutoresizingMaskIntoConstraints = false
+
+        // MARK: - Description
+
+        Popup_Description.text = "Select an existing account to log in, or press Ignore Button."
+        Popup_Description.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.6)
+        Popup_Description.textAlignment = .left
+        Popup_Description.numberOfLines = 2
+        Popup_Description.font = .systemFont(ofSize: 11, weight: .regular)
+        Popup_Description.translatesAutoresizingMaskIntoConstraints = false
+
+        // MARK: - Add Subviews
+
+        TitleWithDescription.addSubview(Popup_Title)
+        TitleWithDescription.addSubview(Popup_Description)
+
+        // MARK: - Constraints
+
+        NSLayoutConstraint.activate([
+
+            Popup_Title.topAnchor.constraint(equalTo: TitleWithDescription.topAnchor),
+            Popup_Title.leadingAnchor.constraint(equalTo: TitleWithDescription.leadingAnchor),
+            Popup_Title.trailingAnchor.constraint(equalTo: TitleWithDescription.trailingAnchor),
+
+            Popup_Description.topAnchor.constraint( equalTo: Popup_Title.bottomAnchor, constant: 5),
+            Popup_Description.leadingAnchor.constraint(equalTo: TitleWithDescription.leadingAnchor),
+            Popup_Description.trailingAnchor.constraint(equalTo: TitleWithDescription.trailingAnchor),
+            Popup_Description.bottomAnchor.constraint(equalTo: TitleWithDescription.bottomAnchor)
+
+        ])
+
+        return TitleWithDescription
+    }
+    
+    private func PopupUser(_ Username:String , UserEmail:String , Avtar:String) -> UIView {
+        let user = UIView()
+        user.translatesAutoresizingMaskIntoConstraints = false
+        user.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.5)
+        user.layer.cornerRadius = 20
+        user.heightAnchor.constraint(equalToConstant: 60).isActive = true
+       
+        return user
+    }
+    
+    private let Popup_UserIgnoreBTN: UIButton = {
+        let IgnoreBTN = UIButton(type: .system)
+        IgnoreBTN.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.1)
+        IgnoreBTN.setTitle("Ignore", for: .normal)
+        IgnoreBTN.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
+        IgnoreBTN.setTitleColor(APPCOLOR.ContentColor, for: .normal)
+        IgnoreBTN.layer.cornerRadius = 25
+        return IgnoreBTN
+    }()
+    
+    private let Popup_usercontinueBTN: UIButton = {
+        let IgnoreBTN = UIButton(type: .system)
+        IgnoreBTN.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.4)
+        IgnoreBTN.setTitle("Continue", for: .normal)
+        IgnoreBTN.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
+        IgnoreBTN.setTitleColor(.white, for: .normal)
+        IgnoreBTN.layer.cornerRadius = 25
+        return IgnoreBTN
+    }()
+    
+    
+    
+    
+    init(title: String) {
+        super.init(frame: .zero)
+        Configur()
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+    
+    
+    private func Configur(){
+        translatesAutoresizingMaskIntoConstraints = false
+        let PopTitle = PopupTAG()
+        addSubview(PopTitle)
+
+        let UserScroll = UIScrollView()
+        UserScroll.translatesAutoresizingMaskIntoConstraints = false
+        UserScroll.showsVerticalScrollIndicator = true
+        UserScroll.alwaysBounceVertical = true
+//        UserScroll.backgroundColor = .darkSubContentColorAPPCOLOR
+
+        let UserStack = UIStackView()
+        UserStack.axis = .vertical
+        UserStack.alignment = .fill
+        UserStack.distribution = .fill
+        UserStack.spacing = 5
+//        UserStack.backgroundColor = .white
+        UserStack.translatesAutoresizingMaskIntoConstraints = false
+
+        addSubview(UserScroll)
+        UserScroll.addSubview(UserStack)
+        
+
+        // MARK: - Users
+
+        let Users = [
+            PopupUser("Dracula_", UserEmail: "Dracula@gmail.com", Avtar: "BG"),
+            PopupUser("Alexander", UserEmail: "alexander@gmail.com", Avtar: "BG"),
+            PopupUser("Oliver", UserEmail: "oliver@gmail.com", Avtar: "BG"),
+            PopupUser("William", UserEmail: "william@gmail.com", Avtar: "BG"),
+            PopupUser("Benjamin", UserEmail: "benjamin@gmail.com", Avtar: "BG"),
+            PopupUser("Theodore", UserEmail: "theodore@gmail.com", Avtar: "BG"),
+        ]
+
+        Users.forEach {
+            UserStack.addArrangedSubview($0)
+        }
+        
+        // MARK: - BTN
+        let BTNstack = UIStackView()
+        BTNstack.axis = .horizontal
+        BTNstack.alignment = .fill
+        BTNstack.distribution = .fillEqually
+        BTNstack.spacing = 15 // Gap between buttons
+        BTNstack.isLayoutMarginsRelativeArrangement = true
+
+        BTNstack.translatesAutoresizingMaskIntoConstraints = false
+        BTNstack.addArrangedSubview(Popup_UserIgnoreBTN)
+        BTNstack.addArrangedSubview(Popup_usercontinueBTN)
+        
+        addSubview(BTNstack)
+        // MARK: - Constraints
+        NSLayoutConstraint.activate([
+            PopTitle.topAnchor.constraint(equalTo: topAnchor),
+            PopTitle.leadingAnchor.constraint(equalTo: leadingAnchor),
+            PopTitle.trailingAnchor.constraint(equalTo: trailingAnchor),
+            PopTitle.heightAnchor.constraint(equalTo: heightAnchor, multiplier: 0.2),
+            
+            UserScroll.topAnchor.constraint( equalTo: PopTitle.bottomAnchor,constant: 10),
+            UserScroll.leadingAnchor.constraint(equalTo: leadingAnchor),
+            UserScroll.trailingAnchor.constraint(equalTo: trailingAnchor),
+            
+                UserStack.topAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.topAnchor),
+                UserStack.bottomAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.bottomAnchor),
+                UserStack.leadingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.leadingAnchor),
+                UserStack.trailingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.trailingAnchor),
+                UserStack.widthAnchor.constraint(equalTo: UserScroll.frameLayoutGuide.widthAnchor),
+            
+            
+            BTNstack.topAnchor.constraint(equalTo: UserScroll.bottomAnchor, constant: 10),
+            BTNstack.leadingAnchor.constraint(equalTo: leadingAnchor),
+            BTNstack.trailingAnchor.constraint(equalTo: trailingAnchor),
+            BTNstack.heightAnchor.constraint(equalTo: heightAnchor, multiplier: 0.2),
+            BTNstack.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
 }

@@ -195,8 +195,8 @@ class OWNER_Serv{
         return try owner.OWNER_Model_Update(id: id , password: password)
     }
     
-    func DeleteOwner(){
-        owner.OWNER_Model_Delete()
+    func DeleteOwner(id:String){
+        owner.OWNER_Model_Delete(id: UUID(uuidString: id)!)
     }
 }
 
