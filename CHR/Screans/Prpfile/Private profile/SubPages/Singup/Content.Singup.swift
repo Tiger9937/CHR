@@ -931,9 +931,12 @@ class SINGIN_ALTERNATIVE_CNT: UIView {
 class SINGINPOPUP_CNT:UIView{
     let Popup_Title = UILabel()
     let Popup_Description = UILabel()
-    let Popup_Username = UILabel()
-    let Popup_UserEmail = UILabel()
-    private var Popup_Useravtar: UIImage?
+//    let Popup_Username = UILabel()
+//    let Popup_UserEmail = UILabel()
+    private var Popup_SelectedUsers: [UIView] = []
+    var onUserselected:((_ Mailid:String)->Void)?
+    var onIgnore:(()->Void)?
+    
    //  var Popup_UserIgnoreBTN = UIButton(type: .system)
     // let Popup_usercontinueBTN = UIButton()
     let Popup_userLYT = SINGUP_POPUP_USERCONTENT_LYT()
@@ -941,7 +944,6 @@ class SINGINPOPUP_CNT:UIView{
     private func PopupTAG() -> UIView {
 
         let TitleWithDescription = UIView()
-        
 //        TitleWithDescription.backgroundColor = .systemYellow
         TitleWithDescription.translatesAutoresizingMaskIntoConstraints = false
 
@@ -955,7 +957,7 @@ class SINGINPOPUP_CNT:UIView{
 
         // MARK: - Description
 
-        Popup_Description.text = "Select an existing account to log in, or press Ignore Button."
+        Popup_Description.text = "Select an any of the existing account to log in, or press Ignore Button."
         Popup_Description.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.6)
         Popup_Description.textAlignment = .left
         Popup_Description.numberOfLines = 2
@@ -985,13 +987,68 @@ class SINGINPOPUP_CNT:UIView{
         return TitleWithDescription
     }
     
-    private func PopupUser(_ Username:String , UserEmail:String , Avtar:String) -> UIView {
+    private func PopupUser(_ Username:String , UserEmail:String , Avtar:String ) -> UIView {
         let user = UIView()
         user.translatesAutoresizingMaskIntoConstraints = false
-        user.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.5)
+        user.backgroundColor = APPCOLOR.BackgroundColor.withAlphaComponent(0.2)
         user.layer.cornerRadius = 20
         user.heightAnchor.constraint(equalToConstant: 60).isActive = true
-       
+
+        let EmailLabel = UILabel()
+         EmailLabel.translatesAutoresizingMaskIntoConstraints = false
+         EmailLabel.text = "@ \(UserEmail)"
+         EmailLabel.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.6)
+         EmailLabel.font = .systemFont(ofSize: 12, weight: .regular)
+        
+        
+        let UsernameLabel = UILabel()
+        UsernameLabel.translatesAutoresizingMaskIntoConstraints = false
+        UsernameLabel.text = Username
+        UsernameLabel.textColor = APPCOLOR.ContentColor
+        UsernameLabel.font = .systemFont(ofSize: 15, weight: .bold)
+        
+        
+        let AvatarImage = UIImageView()
+        AvatarImage.translatesAutoresizingMaskIntoConstraints = false
+        AvatarImage.contentMode = .scaleAspectFill
+        AvatarImage.clipsToBounds = true
+        AvatarImage.layer.cornerRadius = 22
+        AvatarImage.backgroundColor = APPCOLOR.SubContentColor
+        
+        
+        
+        Task{
+            let imgname = await FileDownlode().ImgDonwlode(URL: Avtar , SaveType:.Temporary)
+            await MainActor.run {
+                AvatarImage.image = UIImage(named: imgname)
+            }
+        }
+        user.addSubview(AvatarImage)
+        user.addSubview(EmailLabel)
+        user.addSubview(UsernameLabel)
+        
+        NSLayoutConstraint.activate([
+
+                AvatarImage.leadingAnchor.constraint(equalTo: user.leadingAnchor, constant: 12),
+                AvatarImage.centerYAnchor.constraint(equalTo: user.centerYAnchor),
+                AvatarImage.widthAnchor.constraint(equalToConstant: 44),
+                AvatarImage.heightAnchor.constraint(equalToConstant: 44),
+                
+                UsernameLabel.topAnchor.constraint(equalTo: user.topAnchor, constant: 10),
+                UsernameLabel.leadingAnchor.constraint(equalTo: AvatarImage.trailingAnchor , constant: 10),
+                
+                
+                EmailLabel.topAnchor.constraint(equalTo: UsernameLabel.bottomAnchor, constant: 5),
+                EmailLabel.leadingAnchor.constraint(equalTo: AvatarImage.trailingAnchor, constant: 10)
+        ])
+        
+        let tap = UITapGestureRecognizer(
+            target: self,
+            action: #selector(HandelUserselected(_:))
+        )
+
+        user.addGestureRecognizer(tap)
+        user.isUserInteractionEnabled = true
         return user
     }
     
@@ -1006,19 +1063,20 @@ class SINGINPOPUP_CNT:UIView{
     }()
     
     private let Popup_usercontinueBTN: UIButton = {
-        let IgnoreBTN = UIButton(type: .system)
-        IgnoreBTN.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.4)
-        IgnoreBTN.setTitle("Continue", for: .normal)
-        IgnoreBTN.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
-        IgnoreBTN.setTitleColor(.white, for: .normal)
-        IgnoreBTN.layer.cornerRadius = 25
-        return IgnoreBTN
+        let ContinueBTN = UIButton(type: .system)
+        ContinueBTN.backgroundColor = APPCOLOR.SubContentColor.withAlphaComponent(0.7)
+        ContinueBTN.setTitle("Continue", for: .normal)
+        ContinueBTN.titleLabel?.font = .systemFont(ofSize: 17, weight: .bold)
+        ContinueBTN.setTitleColor(.white, for: .normal)
+        ContinueBTN.layer.cornerRadius = 25
+        return ContinueBTN
     }()
     
     
     
     
     init(title: String) {
+        Popup_Title.text = title
         super.init(frame: .zero)
         Configur()
     }
@@ -1054,12 +1112,12 @@ class SINGINPOPUP_CNT:UIView{
         // MARK: - Users
 
         let Users = [
-            PopupUser("Dracula_", UserEmail: "Dracula@gmail.com", Avtar: "BG"),
-            PopupUser("Alexander", UserEmail: "alexander@gmail.com", Avtar: "BG"),
-            PopupUser("Oliver", UserEmail: "oliver@gmail.com", Avtar: "BG"),
-            PopupUser("William", UserEmail: "william@gmail.com", Avtar: "BG"),
-            PopupUser("Benjamin", UserEmail: "benjamin@gmail.com", Avtar: "BG"),
-            PopupUser("Theodore", UserEmail: "theodore@gmail.com", Avtar: "BG"),
+            PopupUser("Dracula_", UserEmail: "Dracula@gmail.com", Avtar: "https://unsplash.com/photos/monitor-showing-java-programming-OqtafYT5kTw"),
+            PopupUser("Alexander", UserEmail: "alexander@gmail.com", Avtar: "https://picsum.photos/Green forest"),
+            PopupUser("Oliver", UserEmail: "oliver@gmail.com", Avtar: "https://picsum.photos"),
+            PopupUser("William", UserEmail: "william@gmail.com", Avtar: "https://picsum.photos"),
+            PopupUser("Benjamin", UserEmail: "benjamin@gmail.com", Avtar: "https://picsum.photos"),
+            PopupUser("Theodore", UserEmail: "theodore@gmail.com", Avtar: "https://picsum.photos"),
         ]
 
         Users.forEach {
@@ -1077,6 +1135,8 @@ class SINGINPOPUP_CNT:UIView{
         BTNstack.translatesAutoresizingMaskIntoConstraints = false
         BTNstack.addArrangedSubview(Popup_UserIgnoreBTN)
         BTNstack.addArrangedSubview(Popup_usercontinueBTN)
+        
+        
         
         addSubview(BTNstack)
         // MARK: - Constraints
@@ -1103,6 +1163,60 @@ class SINGINPOPUP_CNT:UIView{
             BTNstack.heightAnchor.constraint(equalTo: heightAnchor, multiplier: 0.2),
             BTNstack.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
-    }
+        
+        Popup_UserIgnoreBTN.addTarget(self, action: #selector(HandelUserIgnore), for: .touchUpInside)
+        Popup_usercontinueBTN.addTarget(self, action: #selector(HandelUserContinue), for: .touchUpInside)
 
+    }
+    var Emailid:String?
+
+    @objc private func HandelUserselected(_ sender: UITapGestureRecognizer) {
+        guard let selectedUser = sender.view else { return }
+        Popup_SelectedUsers.forEach {
+            $0.backgroundColor = APPCOLOR.BackgroundColor.withAlphaComponent(0.2)
+            $0.layer.cornerRadius = 20
+        }
+        Popup_SelectedUsers.removeAll()
+        Popup_SelectedUsers.append(selectedUser)
+        selectedUser.backgroundColor = APPCOLOR.BackgroundColor
+        selectedUser.layer.cornerRadius = 30
+        Popup_usercontinueBTN.backgroundColor = .systemBlue
+    }
+    
+    @objc private func HandelUserContinue(){
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.Popup_usercontinueBTN.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.Popup_usercontinueBTN.transform = .identity
+               }
+        }
+        if(Popup_SelectedUsers.isEmpty == true){
+            Emailid = ""
+        }
+        Popup_SelectedUsers.forEach { user in
+            let email = user.subviews[1] as? UILabel
+            Emailid = email!.text?.replacingOccurrences(of: "@ ", with: "", range: email!.text?.range(of: "@ ")) ?? ""
+        }
+        onUserselected!(Emailid ?? "")
+    }
+    
+    @objc private func HandelUserIgnore(){
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.Popup_UserIgnoreBTN.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.Popup_UserIgnoreBTN.transform = .identity
+               }
+        }
+        onIgnore!()
+    }
 }

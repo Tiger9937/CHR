@@ -119,6 +119,14 @@ class SINGIN_VC: UIViewController {
                 popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
                 popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20)
             ])
+            popUpCNT.onUserselected = {email in
+                print(email)
+            }
+            popUpCNT.onIgnore = {
+                PopupLYT.RemoveBlurEfect()
+                popUpCNT.removeFromSuperview()
+                PopupLYT.removeFromSuperview()
+            }
         }
         
         SinginCNT.onClickSingup = { FildINFO in

@@ -83,7 +83,7 @@ class FileDownlode {
             let NewRawImg = await Online(URL: URL)
 
             guard let imageData = NewRawImg else {
-                return ""
+                return "NoIMG"
             }
             
             if(SaveType == Save.Permanently){
@@ -95,7 +95,7 @@ class FileDownlode {
             }
             
         } catch {
-            return ""
+            return "NoIMG"
         }
     }
 

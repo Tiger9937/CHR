@@ -134,6 +134,8 @@ class SINGUP_ALTERNATIV_LYT: UIView{
 class POPUP_LYT: UIView {
 
     private let ParentView: UIView
+    private var BlurEffect:UIBlurEffect?
+    private var BlurView: UIVisualEffectView?
 
     init(ParentView: UIView) {
         self.ParentView = ParentView
@@ -156,11 +158,11 @@ class POPUP_LYT: UIView {
             ? .systemChromeMaterial
             : .systemUltraThinMaterialDark
 
-        let BlurEffect = UIBlurEffect(style: BlurMode)
-        let BlurView = UIVisualEffectView(effect: BlurEffect)
-        BlurView.translatesAutoresizingMaskIntoConstraints = false
-        BlurView.alpha = 0.95
-        ParentView.addSubview(BlurView)
+         BlurEffect = UIBlurEffect(style: BlurMode)
+         BlurView = UIVisualEffectView(effect: BlurEffect)
+        BlurView?.translatesAutoresizingMaskIntoConstraints = false
+        BlurView?.alpha = 0.95
+        ParentView.addSubview(BlurView!)
         ParentView.addSubview(self)
 
         NSLayoutConstraint.activate([
@@ -169,11 +171,11 @@ class POPUP_LYT: UIView {
             leadingAnchor.constraint(equalTo: ParentView.leadingAnchor, constant: 20),
             trailingAnchor.constraint(equalTo: ParentView.trailingAnchor, constant: -20),
             
-            BlurView.topAnchor.constraint(equalTo: ParentView.topAnchor),
-            BlurView.bottomAnchor.constraint(equalTo: ParentView.bottomAnchor),
-            BlurView.leadingAnchor.constraint(equalTo: ParentView.leadingAnchor),
-            BlurView.trailingAnchor.constraint(equalTo: ParentView.trailingAnchor)
-        ])
+            BlurView?.topAnchor.constraint(equalTo: ParentView.topAnchor),
+            BlurView?.bottomAnchor.constraint(equalTo: ParentView.bottomAnchor),
+            BlurView?.leadingAnchor.constraint(equalTo: ParentView.leadingAnchor),
+            BlurView!.trailingAnchor.constraint(equalTo: ParentView.trailingAnchor)
+        ] as! [NSLayoutConstraint])
     }
     private func ShowAnimation() {
 
@@ -198,6 +200,10 @@ class POPUP_LYT: UIView {
                 self.transform = .identity
             }
         }
+    
+    func RemoveBlurEfect(){
+        BlurView?.removeFromSuperview()
+    }
 }
 
     class SINGUP_POPUP_USERCONTENT_LYT: UIView{
