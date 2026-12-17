@@ -383,18 +383,19 @@ class OWNER_CRUD {
         return try Context.fetch(request).first
     }
     
-     func OWNER_Model_Created(id:UUID , email:String , password:String , username:String , accesstoken:String)throws{
+    func OWNER_Model_Created(id:UUID , email:String, username:String , accesstoken:String , password:String , profileimg:String , coverimage:String)throws{
          if (try fetchOWNER(id: id) != nil) {
                  return
          }
         do{
                 let Owner = APPOwner(context: Context)
                 Owner.email = email
-                Owner.password = password
                 Owner.username = username
                 Owner.accesstoken = accesstoken
+                Owner.password = password
+                Owner.profileimg = profileimg
                 Owner.id_ = id
-                
+                Owner.coverimage = coverimage
                 try Context.save()
         }catch{
             Context.rollback()   // throw away the unsaved chat
@@ -403,20 +404,23 @@ class OWNER_CRUD {
     }
     
     
-    func OWNER_Model_Read() throws -> APPOwner? {
+    func OWNER_Model_Read() throws -> [APPOwner] {
         let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
+        return try Context.fetch(request)
+    }
+    
+    func OWNER_Model_GET(id:UUID) throws -> APPOwner?{
+        let request: NSFetchRequest<APPOwner> = APPOwner.fetchRequest()
+        request.predicate = NSPredicate(format: "id_ == %@", id as CVarArg)
         request.fetchLimit = 1
         return try Context.fetch(request).first
     }
     
-    func OWNER_Model_Update(id:UUID , email:String? = nil , password:String? = nil , username:String? = nil , accesstoken:String? = nil) throws->Bool {
+    func OWNER_Model_Update(id:UUID , email:String? = nil , username:String? = nil , accesstoken:String? = nil) throws->Bool {
         
         if let OwnerModelUpdate = try? fetchOWNER(id: id) {
 
             if let email   { OwnerModelUpdate.email = email }
-            
-            
-            if let password  { OwnerModelUpdate.password = password }
             
             
             if let accesstoken { OwnerModelUpdate.accesstoken = accesstoken }

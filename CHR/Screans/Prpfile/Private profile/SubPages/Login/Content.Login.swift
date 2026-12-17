@@ -64,14 +64,14 @@ class LOGIN_TITLE_CNT: UIView {
 class LOGIN_CNT: UIView {
 
     // MARK: - Subviews
-
     let EmailInput = UITextField()
     let PasswordInput = UITextField()
     let ForgotpasswordINFO = UITextField()
 
     let SignUpButton = UIButton(type: .system)
     let ForgGotButton = UIButton(type: .system)
-
+    
+    
     // MARK: - Initialize
 
     override init(frame: CGRect) {
@@ -221,6 +221,10 @@ class LOGIN_CNT: UIView {
     
     
 }
+
+
+
+
 
 
 class LOGIN_DIVIDER_CNT: UIView {

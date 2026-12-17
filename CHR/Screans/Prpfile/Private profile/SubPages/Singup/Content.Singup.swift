@@ -65,7 +65,6 @@ class SINGIN_TITLE_CNT: UIView {
 // Apply the Varifing area click and change somthign while someone click the varification botten
 
 
-
 class SINGIN_CNT: UIView {
 
     // MARK: - Subviews
@@ -78,10 +77,11 @@ class SINGIN_CNT: UIView {
     let SignUpButton = UIButton(type: .system)
     let ForgGotButton = UIButton(type: .system)
     
-    var onClickSingup:((_ FildINFO:UILabel)->Void)?
+    var onClickSingup:((_ FildINFO:UILabel , _ email:String , _ Ownerid:UUID)->Void)?
     var onPopup:(()->Void)?
 
     // MARK: - Initialize
+    
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -96,7 +96,6 @@ class SINGIN_CNT: UIView {
     private func Configur() {
 
         translatesAutoresizingMaskIntoConstraints = false
-        // backgroundColor = .white
         // Username
         styleInput(UsernameInput, placeholder: "Enter your username")
         UsernameInput.autocapitalizationType = .none
@@ -251,6 +250,7 @@ class SINGIN_CNT: UIView {
         field.leftViewMode = .always
     }
     
+
     
     @objc func HendelSingupClick() {
         UIButton.animate(
@@ -264,9 +264,6 @@ class SINGIN_CNT: UIView {
                    self.SignUpButton.transform = .identity
                }
         }
-        
-        onPopup!()
-
         
         
         // when somthing is messing call it
@@ -317,16 +314,22 @@ class SINGIN_CNT: UIView {
         
         // Create Owner
         
-        
+        var Ownerid: UUID? = UUID()
+        let Owner_profileimg__coverimg = imageColocation.allCases.randomElement()?.rawValue
         let Owner = OWNER_Serv().CreatOwner(
-            id: UUID(),
+            id: Ownerid!,
             email: EmailInput.text!,
             password: PasswordInput.text!,
-            username: UsernameInput.text!
+            username: UsernameInput.text!,
+            profileimg: Owner_profileimg__coverimg,
+            coverimage: Owner_profileimg__coverimg
         )
         
-        
-        // onClickSingup!(FildINFO)
+        if(Owner == false){
+            Ownerid = nil
+        }
+                
+        onClickSingup!(FildINFO, EmailInput.text!, Ownerid! )
     }
     
     
@@ -340,7 +343,7 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     private var time: Timer?
     private var TotalSeconds:Int
     
-    var onVarifingTapped: ((String)->Int)?
+    var onVarifingTapped: ((String , UILabel) async -> Int)?
     var onResetTapped: (() -> Int)?
      
     // for how many second you wont to run the resend
@@ -587,7 +590,7 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         TimeStart(GrantedSecond:TotalSeconds)
     }
     
-    @objc private func HandelVarifingTapped() {
+    @objc private func HandelVarifingTapped()   {
 
         UIButton.animate(
                withDuration: 0.2,
@@ -601,40 +604,53 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                }
         }
         
-        
-        let Result = onVarifingTapped?(CombineOTP)
-        if(Result == 400){
-            messageLabel.textColor = .systemYellow
-            messageLabel.text = "Plase Enter OTP"
-            TimerStop()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
-                TimeStart(GrantedSecond: TotalSeconds - 3)
+        Task{
+            guard let Result = await onVarifingTapped?(CombineOTP, messageLabel) else {
+                return
             }
-        }else if(Result == 420){
-            messageLabel.textColor = .systemRed
-            messageLabel.text = "Enter 4 number of OTP"
-            TimerStop()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
-                TimeStart(GrantedSecond: TotalSeconds - 3)
+            if(Result == 400){
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "Plase Enter OTP"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
+            }else if(Result == 420){
+                messageLabel.textColor = .systemRed
+                messageLabel.text = "Enter 4 number of OTP"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
+            }else if(Result == 230){ // worng otp
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "please enter the correct OTP"
+                
+            }else if(Result == 220){ // otp expi
+                TimerStop()
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "OTP Expired"
+                TimeStart(GrantedSecond: 4)
+                
+            }else if(Result == 200){
+                messageLabel.textColor = .systemGreen
+                messageLabel.text = "Verification successful"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
             }
-        }else if(Result == 230){ // worng otp
-            TimerStop()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
-                TimeStart(GrantedSecond: TotalSeconds - 3)
-            }
-            messageLabel.textColor = .systemYellow
-            messageLabel.text = "please enter the correct OTP"
-            
-        }else if(Result == 220){ // otp expi
-            TimerStop()
-            messageLabel.textColor = .systemYellow
-            messageLabel.text = "OTP Expired"
-            TimeStart(GrantedSecond: 4)
-            
-        }else if(Result == 200){
-            messageLabel.textColor = .systemGreen
-            messageLabel.text = "Verification successful"
         }
+        
+        
+        
+        
+        
+        
     }
 
 }
@@ -934,8 +950,9 @@ class SINGINPOPUP_CNT:UIView{
 //    let Popup_Username = UILabel()
 //    let Popup_UserEmail = UILabel()
     private var Popup_SelectedUsers: [UIView] = []
-    var onUserselected:((_ Mailid:String)->Void)?
+    var onUserselected:((_ Mailid:String , _ Userid:String)->Void)?
     var onIgnore:(()->Void)?
+    var Users: [OWNER_MODEL]
     
    //  var Popup_UserIgnoreBTN = UIButton(type: .system)
     // let Popup_usercontinueBTN = UIButton()
@@ -987,12 +1004,15 @@ class SINGINPOPUP_CNT:UIView{
         return TitleWithDescription
     }
     
-    private func PopupUser(_ Username:String , UserEmail:String , Avtar:String ) -> UIView {
+    private func PopupUser(_ Username:String , UserEmail:String , userid:String , Avtar:String ) -> UIView {
         let user = UIView()
         user.translatesAutoresizingMaskIntoConstraints = false
         user.backgroundColor = APPCOLOR.BackgroundColor.withAlphaComponent(0.2)
         user.layer.cornerRadius = 20
         user.heightAnchor.constraint(equalToConstant: 60).isActive = true
+        
+        let userid = UILabel()
+        userid.text = "\(userid)"
 
         let EmailLabel = UILabel()
          EmailLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -1008,38 +1028,39 @@ class SINGINPOPUP_CNT:UIView{
         UsernameLabel.font = .systemFont(ofSize: 15, weight: .bold)
         
         
-        let AvatarImage = UIImageView()
-        AvatarImage.translatesAutoresizingMaskIntoConstraints = false
-        AvatarImage.contentMode = .scaleAspectFill
-        AvatarImage.clipsToBounds = true
-        AvatarImage.layer.cornerRadius = 22
-        AvatarImage.backgroundColor = APPCOLOR.SubContentColor
+        let profileimgImage = UIImageView()
+        profileimgImage.translatesAutoresizingMaskIntoConstraints = false
+        profileimgImage.contentMode = .scaleAspectFill
+        profileimgImage.clipsToBounds = true
+        profileimgImage.layer.cornerRadius = 22
+        profileimgImage.backgroundColor = APPCOLOR.SubContentColor
         
         
         
         Task{
             let imgname = await FileDownlode().ImgDonwlode(URL: Avtar , SaveType:.Temporary)
             await MainActor.run {
-                AvatarImage.image = UIImage(named: imgname)
+                profileimgImage.image = UIImage(named: imgname)
             }
         }
-        user.addSubview(AvatarImage)
+        user.addSubview(profileimgImage)
         user.addSubview(EmailLabel)
         user.addSubview(UsernameLabel)
+        user.addSubview(userid)
         
         NSLayoutConstraint.activate([
 
-                AvatarImage.leadingAnchor.constraint(equalTo: user.leadingAnchor, constant: 12),
-                AvatarImage.centerYAnchor.constraint(equalTo: user.centerYAnchor),
-                AvatarImage.widthAnchor.constraint(equalToConstant: 44),
-                AvatarImage.heightAnchor.constraint(equalToConstant: 44),
+                profileimgImage.leadingAnchor.constraint(equalTo: user.leadingAnchor, constant: 12),
+                profileimgImage.centerYAnchor.constraint(equalTo: user.centerYAnchor),
+                profileimgImage.widthAnchor.constraint(equalToConstant: 44),
+                profileimgImage.heightAnchor.constraint(equalToConstant: 44),
                 
                 UsernameLabel.topAnchor.constraint(equalTo: user.topAnchor, constant: 10),
-                UsernameLabel.leadingAnchor.constraint(equalTo: AvatarImage.trailingAnchor , constant: 10),
+                UsernameLabel.leadingAnchor.constraint(equalTo: profileimgImage.trailingAnchor , constant: 10),
                 
                 
                 EmailLabel.topAnchor.constraint(equalTo: UsernameLabel.bottomAnchor, constant: 5),
-                EmailLabel.leadingAnchor.constraint(equalTo: AvatarImage.trailingAnchor, constant: 10)
+                EmailLabel.leadingAnchor.constraint(equalTo: profileimgImage.trailingAnchor, constant: 10)
         ])
         
         let tap = UITapGestureRecognizer(
@@ -1075,8 +1096,8 @@ class SINGINPOPUP_CNT:UIView{
     
     
     
-    init(title: String) {
-        Popup_Title.text = title
+    init(uaers: [ OWNER_MODEL]) {
+        Users = uaers
         super.init(frame: .zero)
         Configur()
     }
@@ -1108,20 +1129,10 @@ class SINGINPOPUP_CNT:UIView{
         addSubview(UserScroll)
         UserScroll.addSubview(UserStack)
         
-
-        // MARK: - Users
-
-        let Users = [
-            PopupUser("Dracula_", UserEmail: "Dracula@gmail.com", Avtar: "https://unsplash.com/photos/monitor-showing-java-programming-OqtafYT5kTw"),
-            PopupUser("Alexander", UserEmail: "alexander@gmail.com", Avtar: "https://picsum.photos/Green forest"),
-            PopupUser("Oliver", UserEmail: "oliver@gmail.com", Avtar: "https://picsum.photos"),
-            PopupUser("William", UserEmail: "william@gmail.com", Avtar: "https://picsum.photos"),
-            PopupUser("Benjamin", UserEmail: "benjamin@gmail.com", Avtar: "https://picsum.photos"),
-            PopupUser("Theodore", UserEmail: "theodore@gmail.com", Avtar: "https://picsum.photos"),
-        ]
-
-        Users.forEach {
-            UserStack.addArrangedSubview($0)
+        
+        for user in Users {
+            let subview = PopupUser(user.username, UserEmail: user.email, userid: user.id, Avtar: "https://picsum.photos")
+            UserStack.addArrangedSubview(subview)
         }
         
         // MARK: - BTN
@@ -1169,6 +1180,7 @@ class SINGINPOPUP_CNT:UIView{
 
     }
     var Emailid:String?
+    var ID:String?
 
     @objc private func HandelUserselected(_ sender: UITapGestureRecognizer) {
         guard let selectedUser = sender.view else { return }
@@ -1200,9 +1212,11 @@ class SINGINPOPUP_CNT:UIView{
         }
         Popup_SelectedUsers.forEach { user in
             let email = user.subviews[1] as? UILabel
+            let userid = user.subviews[3] as? UILabel
             Emailid = email!.text?.replacingOccurrences(of: "@ ", with: "", range: email!.text?.range(of: "@ ")) ?? ""
+            ID = userid?.text
         }
-        onUserselected!(Emailid ?? "")
+        onUserselected!(Emailid ?? "", ID ?? "")
     }
     
     @objc private func HandelUserIgnore(){

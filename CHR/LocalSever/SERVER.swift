@@ -17,7 +17,7 @@ class PERSON_Serv {
                 continue
             }
 
-            // let imgPath = await FileDownloader.ImgDonwlode(URL: person.avatar)
+            // let imgPath = await FileDownloader.ImgDonwlode(URL: person.profileimg)
             
             
             
@@ -157,12 +157,14 @@ class SMS_Serv {
 
 class OWNER_Serv{
     let owner = OWNER_CRUD()
+    var UserBasket:[OWNER_MODEL] = []
     
-    func CreatOwner(id:UUID , email:String , password:String , username:String , accessToken: String? = nil )->Bool{
+    func CreatOwner(id:UUID , email:String , password:String , username:String , accessToken: String? = nil, profileimg:String? = nil , coverimage:String? = nil)->Bool{
         
         do{
-            try owner.OWNER_Model_Created(id: id, email: email, password: password,
-                                      username: username, accesstoken: accessToken ?? ""
+            try owner.OWNER_Model_Created(id: id, email: email, username: username,
+                                          accesstoken: accessToken ?? "", password: password,
+                                          profileimg: profileimg ?? "", coverimage: coverimage ?? ""
             )
             return true
         }catch{
@@ -170,13 +172,44 @@ class OWNER_Serv{
         }
     }
     
-    func GetOwner()throws->OWNER_MODEL?{
-        
-        if let owner = try owner.OWNER_Model_Read() {
-            return OWNER_MODEL(username: owner.username!, email: owner.email!, password: owner.password!, accessToken: owner.accesstoken!, id: "\(String(describing: owner.id_))")
+    func GetOwner() throws -> [OWNER_MODEL] {
+        let userArray = try owner.OWNER_Model_Read()
+        UserBasket.removeAll()
+        for USER in userArray {
+
+            let user = OWNER_MODEL(
+                username: USER.username ?? "",
+                email: USER.email ?? "", password: "",
+                accessToken: USER.accesstoken ?? "",
+                id: "\(USER.id_!)",
+                profileimg: USER.profileimg ?? "", coverimage: USER.coverimage ?? ""
+            )
+
+            UserBasket.append(user)
         }
-        
-        return nil
+
+        return UserBasket
+    }
+    
+    
+    func GetOwnerThoughtID(ID: UUID) throws -> OWNER_MODEL {
+
+        guard let Getowner = try owner.OWNER_Model_GET(id: ID) else {
+            throw NSError(
+                domain: "OWNER_ERROR",
+                code: 404,
+                userInfo: [NSLocalizedDescriptionKey: "Owner not found"]
+            )
+        }
+
+        return OWNER_MODEL(
+            username: Getowner.username ?? "",
+            email: Getowner.email ?? "",
+            password: Getowner.password ?? "",
+            accessToken: Getowner.accesstoken ?? "",
+            id: "\(String(describing: Getowner.id_))",
+            profileimg:Getowner.profileimg ?? "", coverimage: Getowner.coverimage ?? "",
+        )
     }
     
     func UpdateOwner_username(id:UUID , username:String)throws->Bool{
@@ -189,10 +222,6 @@ class OWNER_Serv{
     
     func UpdateOwner_accesstoken(id:UUID , accesstoken:String)throws ->Bool{
         return try owner.OWNER_Model_Update(id: id , accesstoken: accesstoken)
-    }
-    
-    func UpdateOwner_password(id:UUID , password:String)throws ->Bool{
-        return try owner.OWNER_Model_Update(id: id , password: password)
     }
     
     func DeleteOwner(id:String){

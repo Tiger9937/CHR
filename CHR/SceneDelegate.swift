@@ -26,6 +26,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
        // let friendRequest  = FRIEND_REQUEST_LIST_VC()
         // let Allperson = ALLPERSON_LIST_VC()
         // let ALLuserChats = CHATBOARD()
+        // let userLogin = LOGIN_VC()
         let userSingin = SINGIN_VC()
         
 //        let UImediaWindow = MediaWindoVC()

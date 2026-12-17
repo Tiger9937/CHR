@@ -40,3 +40,8 @@ class APPCOLOR{
 
     }
 }
+
+
+class CURRENT_SITUATION{
+    
+}
