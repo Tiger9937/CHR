@@ -106,6 +106,8 @@ class FORGETPASSWORD_VC: UIViewController {
         DividerLYT.addSubview(DivideCNT)
         InputsLYT.addSubview(inputsCNT)
         
+        
+        
         ChooseAcountCNT.onselfClick = {
             // remove the chous LYT
             // and add call the after chous function call
@@ -138,15 +140,33 @@ class FORGETPASSWORD_VC: UIViewController {
                         DivideCNT.removeFromSuperview()
                         DividerLYT.removeFromSuperview()
                         inputsCNT.removeFromSuperview()
-                        UserfinderLYT.addSubview(AfterChooseAcountinputsCNT)
-                        
+                        InputsLYT.addSubview(AfterChooseAcountinputsCNT)
+
                         NSLayoutConstraint.activate([
-                            InputsLYT.topAnchor.constraint(equalTo: UserfinderLYT.bottomAnchor),
-                            AfterChooseAcountinputsCNT.topAnchor.constraint(equalTo: InputsLYT.topAnchor),
-                            AfterChooseAcountinputsCNT.leadingAnchor.constraint(equalTo: InputsLYT.leadingAnchor , constant: 10),
-                            AfterChooseAcountinputsCNT.trailingAnchor.constraint(equalTo: InputsLYT.trailingAnchor , constant: -10),
-                            AfterChooseAcountinputsCNT.bottomAnchor.constraint(equalTo: InputsLYT.bottomAnchor),
+                            InputsLYT.topAnchor.constraint(
+                                equalTo: UserfinderLYT.bottomAnchor
+                            ),
+
+                            AfterChooseAcountinputsCNT.topAnchor.constraint(
+                                equalTo: InputsLYT.topAnchor
+                            ),
+
+                            AfterChooseAcountinputsCNT.leadingAnchor.constraint(
+                                equalTo: InputsLYT.leadingAnchor,
+                                constant: 10
+                            ),
+
+                            AfterChooseAcountinputsCNT.trailingAnchor.constraint(
+                                equalTo: InputsLYT.trailingAnchor,
+                                constant: -10
+                            ),
+
+                            AfterChooseAcountinputsCNT.bottomAnchor.constraint(
+                                equalTo: InputsLYT.bottomAnchor
+                            )
                         ])
+
+                        self.view.layoutIfNeeded()
                     }catch{}
                 }
                 NSLayoutConstraint.activate([
@@ -196,6 +216,7 @@ class FORGETPASSWORD_VC: UIViewController {
                 }catch{}
             }
         }
+        
         
         
         NSLayoutConstraint.activate([

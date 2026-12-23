@@ -62,6 +62,7 @@
 			membershipExceptions = (
 				Info.plist,
 				Screans/Newscrean.text,
+				Utils/Untitled.swift,
 			);
 			target = 79380E2E2F85753700116ACD /* CHR */;
 		};
