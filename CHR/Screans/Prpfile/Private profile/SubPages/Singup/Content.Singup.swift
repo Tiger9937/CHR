@@ -1004,15 +1004,15 @@ class SINGINPOPUP_CNT:UIView{
         return TitleWithDescription
     }
     
-    private func PopupUser(_ Username:String , UserEmail:String , userid:String , Avtar:String ) -> UIView {
+    private func PopupUser(_ Username:String , UserEmail:String , Userid:String , Avtar:String ) -> UIView {
         let user = UIView()
         user.translatesAutoresizingMaskIntoConstraints = false
         user.backgroundColor = APPCOLOR.BackgroundColor.withAlphaComponent(0.2)
         user.layer.cornerRadius = 20
         user.heightAnchor.constraint(equalToConstant: 60).isActive = true
-        
+                
         let userid = UILabel()
-        userid.text = "\(userid)"
+        userid.text = "\(Userid)"
 
         let EmailLabel = UILabel()
          EmailLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -1040,7 +1040,7 @@ class SINGINPOPUP_CNT:UIView{
         Task{
             let imgname = await FileDownlode().ImgDonwlode(URL: Avtar , SaveType:.Temporary)
             await MainActor.run {
-                profileimgImage.image = UIImage(named: imgname)
+                profileimgImage.image = FileDownlode().FileDitacter(path: imgname , FileAt: .Temporary)
             }
         }
         user.addSubview(profileimgImage)
@@ -1092,6 +1092,14 @@ class SINGINPOPUP_CNT:UIView{
         ContinueBTN.layer.cornerRadius = 25
         return ContinueBTN
     }()
+    private let EmptyScreens:UILabel = {
+        let ShowTheEmptyScreens = UILabel()
+         ShowTheEmptyScreens.translatesAutoresizingMaskIntoConstraints = false
+         ShowTheEmptyScreens.textColor = APPCOLOR.SubContentColor.withAlphaComponent(0.3)
+         ShowTheEmptyScreens.font = .systemFont(ofSize: 20, weight: .bold)
+         ShowTheEmptyScreens.textAlignment = .center
+        return ShowTheEmptyScreens
+    }()
     
     
     
@@ -1123,17 +1131,9 @@ class SINGINPOPUP_CNT:UIView{
         UserStack.alignment = .fill
         UserStack.distribution = .fill
         UserStack.spacing = 5
-//        UserStack.backgroundColor = .white
+        // UserStack.backgroundColor = .white
         UserStack.translatesAutoresizingMaskIntoConstraints = false
-
-        addSubview(UserScroll)
-        UserScroll.addSubview(UserStack)
         
-        
-        for user in Users {
-            let subview = PopupUser(user.username, UserEmail: user.email, userid: user.id, Avtar: "https://picsum.photos")
-            UserStack.addArrangedSubview(subview)
-        }
         
         // MARK: - BTN
         let BTNstack = UIStackView()
@@ -1147,9 +1147,29 @@ class SINGINPOPUP_CNT:UIView{
         BTNstack.addArrangedSubview(Popup_UserIgnoreBTN)
         BTNstack.addArrangedSubview(Popup_usercontinueBTN)
         
-        
-        
+        addSubview(UserScroll)
+        addSubview(EmptyScreens)
         addSubview(BTNstack)
+
+        
+        if(Users.isEmpty == true){
+            EmptyScreens.text = "No account found"
+        }else{
+            UserScroll.addSubview(UserStack)
+            NSLayoutConstraint.activate([
+                UserStack.topAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.topAnchor),
+                UserStack.bottomAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.bottomAnchor),
+                UserStack.leadingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.leadingAnchor),
+                UserStack.trailingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.trailingAnchor),
+                UserStack.widthAnchor.constraint(equalTo: UserScroll.frameLayoutGuide.widthAnchor),
+            ])
+            for user in Users {
+                let subview = PopupUser(user.username, UserEmail: user.email, Userid: user.id, Avtar: user.profileimg)
+                UserStack.addArrangedSubview(subview)
+            }
+        }
+        
+        
         // MARK: - Constraints
         NSLayoutConstraint.activate([
             PopTitle.topAnchor.constraint(equalTo: topAnchor),
@@ -1161,19 +1181,18 @@ class SINGINPOPUP_CNT:UIView{
             UserScroll.leadingAnchor.constraint(equalTo: leadingAnchor),
             UserScroll.trailingAnchor.constraint(equalTo: trailingAnchor),
             
-                UserStack.topAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.topAnchor),
-                UserStack.bottomAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.bottomAnchor),
-                UserStack.leadingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.leadingAnchor),
-                UserStack.trailingAnchor.constraint(equalTo: UserScroll.contentLayoutGuide.trailingAnchor),
-                UserStack.widthAnchor.constraint(equalTo: UserScroll.frameLayoutGuide.widthAnchor),
-            
-            
             BTNstack.topAnchor.constraint(equalTo: UserScroll.bottomAnchor, constant: 10),
             BTNstack.leadingAnchor.constraint(equalTo: leadingAnchor),
             BTNstack.trailingAnchor.constraint(equalTo: trailingAnchor),
             BTNstack.heightAnchor.constraint(equalTo: heightAnchor, multiplier: 0.2),
-            BTNstack.bottomAnchor.constraint(equalTo: bottomAnchor)
+            BTNstack.bottomAnchor.constraint(equalTo: bottomAnchor),
+            
+            EmptyScreens.topAnchor.constraint(equalTo: PopTitle.bottomAnchor),
+            EmptyScreens.leadingAnchor.constraint(equalTo: leadingAnchor),
+            EmptyScreens.trailingAnchor.constraint(equalTo: trailingAnchor),
+            EmptyScreens.bottomAnchor.constraint(equalTo: BTNstack.topAnchor),
         ])
+        
         
         Popup_UserIgnoreBTN.addTarget(self, action: #selector(HandelUserIgnore), for: .touchUpInside)
         Popup_usercontinueBTN.addTarget(self, action: #selector(HandelUserContinue), for: .touchUpInside)

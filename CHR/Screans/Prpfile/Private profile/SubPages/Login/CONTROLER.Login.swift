@@ -18,6 +18,13 @@ struct Login_LYTS {
     let AlternativLYT =  LOGIN_ALTERNATIV_LYT()
 }
 
+
+
+// Applying the internet call
+// Assing the owner and ther Data
+// make the Owner visiable on screan
+//
+
 @MainActor
 class LOGIN_VC: UIViewController {
     let CMPT = Login_CMPTS()
@@ -63,95 +70,22 @@ class LOGIN_VC: UIViewController {
     }
     
     
-    func Online(NumberOfaPage: Int) async -> ALLCHATS_RES_LIST? {
+    func Online_POST(body:[String:Any]) async throws -> LOGIN_RES {
         do {
-            let LastNameOfaRequest: String
+            let data = try await internetcall.POST(
+                URI: "\(ServerName.baseURL.rawValue)users/login",
+                Body:body
+            )
+           
             
-            if (NumberOfaPage == 0) {
-                LastNameOfaRequest = "RequestResived"
-                let data = try await internetcall.GET(
-                    URI: "\(ServerName.baseURL.rawValue)Test/sendTEST2/\(LastNameOfaRequest)"
-                )
-                let decoder = JSONDecoder()
-                decoder.keyDecodingStrategy = .convertFromSnakeCase
-                
-                return try decoder.decode(ALLCHATS_RES_LIST.self, from: data)
-                
-            }
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            return try decoder.decode(LOGIN_RES.self, from: data)
+            
+        } catch let error {
+            throw error
         }
-        
-        catch ErrorService.AllNetworkError.Usernetoff {
-            let (WentWorng, Retrybutton) = ERRORVIEW.Nointernet(
-                ErrorTitle: "No internet connection",
-                Description: "Your net is off please check your internet connection"
-            )
-            view.addSubview(WentWorng)
-            NSLayoutConstraint.activate([
-                WentWorng.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                WentWorng.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                WentWorng.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
-                WentWorng.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
-            ])
-            Retrybutton.addAction(UIAction { _ in
-                print("BTN TAB")
-            }, for: .touchUpInside)
-            
-        } catch ErrorService.AllNetworkError.InvalidURL {
-            let RequestError = ERRORVIEW.RequestError(
-                ErrorTitle: "InvalidURL",
-                Descrption: "Given url is not corect please give the valid URL"
-            )
-            view.addSubview(RequestError)
-            NSLayoutConstraint.activate([
-                RequestError.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                RequestError.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                RequestError.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
-                RequestError.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
-            ])
-            
-        } catch ErrorService.AllNetworkError.ServerError {
-            let RequestError = ERRORVIEW.RequestError(
-                ErrorTitle: "Server Error",
-                Descrption: "Server Not Responding for this url may server is close"
-            )
-            view.addSubview(RequestError)
-            NSLayoutConstraint.activate([
-                RequestError.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                RequestError.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                RequestError.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
-                RequestError.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
-            ])
-            
-        } catch ErrorService.AllNetworkError.ServerErrorCode(let statusCode) {
-            let BadRequest = ERRORVIEW.BadRequest(
-                ErroCode: "\(statusCode)",
-                ErroMessage: "THIS THINGS CANTBE PROSSEND"
-            )
-            view.addSubview(BadRequest)
-            NSLayoutConstraint.activate([
-                BadRequest.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
-                BadRequest.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
-            ])
-            
-        } catch {
-            let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
-                ErrorTitle: "Somthing Went Worng",
-                Descrption: "Anable to connect to the server. We couldn't connect to our server right now If the problem continues, please try again later."
-            )
-            view.addSubview(WentWorng)
-            NSLayoutConstraint.activate([
-                WentWorng.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-                WentWorng.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-                WentWorng.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 30),
-                WentWorng.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -30),
-            ])
-            Retrybutton.addAction(UIAction { _ in
-                print("BTN TAB")
-            }, for: .touchUpInside)
-        }
-        return nil
     }
-    
     
     func main(){
         let GrupLYT = LYT.GrupLYT
@@ -229,9 +163,46 @@ class LOGIN_VC: UIViewController {
             AlternativeCNT.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
             
         ])
+        
+        GrupCNT.OnclickLogin = {infolabel,email,password  in
+            infolabel.textColor = .systemMint
+            infolabel.text = "Loading..."
+            Task{
+                do{
+                    let userLogin = try await self.Online_POST(body: [
+                        "email":"\(email)",
+                        "password":"\(password)"
+                    ])
+                    
+                    if (userLogin.statusCode == 200){
+                        infolabel.textColor = .systemGreen
+                        infolabel.text = userLogin.message
+                    }
+                    
+                }catch let error as ErrorService_info{
+                    switch error.statusCode {
+                        case 320:
+                                infolabel.textColor = .systemYellow
+                                infolabel.text = error.message
+                        case 400:
+                                infolabel.textColor = .systemRed
+                                infolabel.text = error.message
+                        case 500:
+                                infolabel.textColor = .systemRed
+                                infolabel.text = error.message
+                    default:
+                        return
+                    }
+                }catch{}
+                
+            }
+                
+            }
+        }
+        
     }
     
     
-}
+
 
 

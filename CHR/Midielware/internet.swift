@@ -66,18 +66,18 @@ class INTERNET{
         
         let IsinternetOn = NetworkService.shared.Networkstatus()
         if(!IsinternetOn){
-            throw ErrorService.AllNetworkError.Usernetoff
+            throw ErrorService.AllNetworkError.Usernetoff(code: 1001)
         }
         
         let endpoint = "\(URI)"
         guard URL(string: endpoint) != nil else{
-            throw ErrorService.AllNetworkError.InvalidURL
+            throw ErrorService.AllNetworkError.InvalidURL(code: 1002)
         }
         
         let (data,response) = try await URLSession.shared.data(from: URL(string: endpoint)!)
         
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw ErrorService.AllNetworkError.ServerError
+            throw ErrorService.AllNetworkError.ServerError(code: 1003)
         }
         
         guard (200...299).contains(httpResponse.statusCode) else {
@@ -93,11 +93,17 @@ class INTERNET{
         
         let IsinternetOn = NetworkService.shared.Networkstatus()
         if !IsinternetOn {
-            throw ErrorService.AllNetworkError.Usernetoff
+            throw ErrorService_info(
+                statusCode: 1001,
+                message: "Your internet is off , No internet connection"
+            )
         }
         
         guard let url = URL(string: URI) else {
-            throw ErrorService.AllNetworkError.InvalidURL
+            throw ErrorService_info(
+                statusCode: 1002,
+                message: "Your Given url is not valid , Invalid URL"
+            )
         }
         
         var request = URLRequest(url: url)
@@ -109,12 +115,22 @@ class INTERNET{
         let (data, response) = try await URLSession.shared.data(for: request)
         
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw ErrorService.AllNetworkError.ServerError
+            throw ErrorService_info(
+                statusCode: 1003,
+                message: "Server not Responding, Server/network request failed"
+            )
         }
         
         guard (200...299).contains(httpResponse.statusCode) else {
-            throw ErrorService.AllNetworkError.ServerErrorCode(
-                statusCode: httpResponse.statusCode
+            
+            let serverMessage = String(
+                data: data,
+                encoding: .utf8
+            ) ?? "Unknown file"
+                        
+            throw ErrorService_info(
+                statusCode: httpResponse.statusCode,
+                message: "\( ExtractErrorMessage(from: serverMessage) ?? "Unknown Res")"
             )
         }
         
@@ -145,7 +161,6 @@ class INTERNET{
                 let JSON_Data = try JSONSerialization.jsonObject(with: data)
                 JSON_Payload(JSON_Data as! [String : Any])
             }catch{
-                print("erreoooooo->",error)
                 // JSON_Payload(["Error":"Data is not loading"])
                 JSON_Payload(["Error":error])
             }
@@ -180,6 +195,28 @@ class INTERNET{
         //    }
     }
     
-    
+    func ExtractErrorMessage(from html: String) -> String? {
+
+        let pattern = #"<pre>(.*?)</pre>"#
+
+        guard let regex = try? NSRegularExpression(
+            pattern: pattern,
+            options: [.dotMatchesLineSeparators]
+        ) else { return nil }
+
+        let range = NSRange(html.startIndex..., in: html)
+
+        guard let match = regex.firstMatch(in: html, range: range),
+              let resultRange = Range(match.range(at: 1), in: html) else {
+            return nil
+        }
+
+        let result = String(html[resultRange])
+
+        // Keep only the text before the first <br>
+        let message = result.components(separatedBy: "<br>").first ?? result
+
+        return message.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
 }
 

@@ -66,12 +66,13 @@ class LOGIN_CNT: UIView {
     // MARK: - Subviews
     let EmailInput = UITextField()
     let PasswordInput = UITextField()
-    let ForgotpasswordINFO = UITextField()
-
+    let info_label = UILabel()
     let SignUpButton = UIButton(type: .system)
     let ForgGotButton = UIButton(type: .system)
     
-    
+    // MARK: -inputs
+    var OnclickLogin: ((UILabel , String , String)->Void)?
+
     // MARK: - Initialize
 
     override init(frame: CGRect) {
@@ -105,20 +106,20 @@ class LOGIN_CNT: UIView {
         ForgGotButton.titleLabel?.font = UIFont.boldSystemFont(ofSize: 15)
         
         // Forgot Password Info
-        ForgotpasswordINFO.translatesAutoresizingMaskIntoConstraints = false
-        ForgotpasswordINFO.text = "if don't know your password."
-        ForgotpasswordINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
-        ForgotpasswordINFO.font = UIFont.systemFont(ofSize: 12)
+        info_label.translatesAutoresizingMaskIntoConstraints = false
+        info_label.text = "if don't know your password."
+        info_label.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+        info_label.font = UIFont.systemFont(ofSize: 12)
         
         let ForgotPasswordStack = UIStackView(
-            arrangedSubviews: [ForgotpasswordINFO , ForgGotButton]
+            arrangedSubviews: [info_label , ForgGotButton]
         )
         
         ForgotPasswordStack.translatesAutoresizingMaskIntoConstraints = false
         ForgotPasswordStack.axis = .horizontal
         ForgotPasswordStack.alignment = .center
         ForgotPasswordStack.distribution = .fill
-        ForgotpasswordINFO.setContentHuggingPriority(.defaultLow, for: .horizontal)
+        info_label.setContentHuggingPriority(.defaultLow, for: .horizontal)
         ForgGotButton.setContentHuggingPriority(.required, for: .horizontal)
         ForgotPasswordStack.spacing = 8
 
@@ -132,6 +133,7 @@ class LOGIN_CNT: UIView {
         SignUpButton.backgroundColor = .systemBlue
         SignUpButton.layer.cornerRadius = 25
         SignUpButton.clipsToBounds = true
+        SignUpButton.addTarget(self, action: #selector(HandelLoginClick), for: .touchUpInside)
 
         // Add Subviews
         addSubview(EmailInput)
@@ -207,7 +209,8 @@ class LOGIN_CNT: UIView {
                 .foregroundColor: APPCOLOR.SubContentColor.withAlphaComponent(0.5)
             ]
         )
-
+        
+        field.textColor = APPCOLOR.ContentColor
         field.borderStyle = .none
         field.layer.cornerRadius = 25
         field.clipsToBounds = true
@@ -219,7 +222,58 @@ class LOGIN_CNT: UIView {
         field.leftViewMode = .always
     }
     
-    
+
+    @objc func HandelLoginClick(){
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.SignUpButton.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.SignUpButton.transform = .identity
+               }
+        }
+        
+        info_label.text = "Enter: "
+        var MissingFields: [String] = []
+        
+        if (EmailInput.text?.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ?? true ){
+            MissingFields.append("Email")
+        }else{
+            let email = EmailInput.text!.trimmingCharacters(in: .whitespacesAndNewlines)
+            let EmailRegex = #"^[A-Z0-9a-z._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$"#
+            let isEmailValid = NSPredicate(format: "SELF MATCHES %@", EmailRegex)
+                    .evaluate(with: email)
+            if !isEmailValid {
+                info_label.text = "Enter a valid Email"
+                info_label.textColor = .systemRed
+                DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [self] in
+                    info_label.text = "if don't know your password"
+                    info_label.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+                }
+                return
+            }
+        }
+
+        if PasswordInput.text?.isEmpty ?? true {
+            MissingFields.append("Password")
+        }
+        
+        if !MissingFields.isEmpty {
+            info_label.textColor = .systemYellow
+            info_label.text! += MissingFields.joined(separator: "&")
+            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [self] in
+                info_label.text = "if don't know your password"
+                info_label.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+            }
+            return
+        }
+        
+        
+        OnclickLogin?(info_label , EmailInput.text ?? "" , PasswordInput.text ?? "")
+    }
 }
 
 

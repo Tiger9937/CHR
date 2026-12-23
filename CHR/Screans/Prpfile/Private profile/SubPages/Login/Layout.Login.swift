@@ -111,4 +111,3 @@ class LOGIN_ALTERNATIV_LYT: UIView{
     }
 }
 
-

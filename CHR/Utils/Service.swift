@@ -1,11 +1,18 @@
 enum ErrorService{
     enum AllNetworkError: Error {
-        case Usernetoff
-        case InvalidURL
-        case ServerError
+        case Usernetoff(code: Int)
+        case InvalidURL(code: Int)
+        case ServerError(code: Int)
         case ServerErrorCode(statusCode: Int)
+        case message(message:String)
     }
 }
+
+struct ErrorService_info:Error{
+    let statusCode:Int
+    let message:String
+}
+
 
 enum ServerName: String {
     case baseURL = "http://localhost:8000/Api/v1/"

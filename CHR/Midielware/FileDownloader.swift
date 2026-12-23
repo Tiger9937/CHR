@@ -83,7 +83,7 @@ class FileDownlode {
             let NewRawImg = await Online(URL: URL)
 
             guard let imageData = NewRawImg else {
-                return "NoIMG"
+                return "Noimg"
             }
             
             if(SaveType == Save.Permanently){
@@ -95,12 +95,36 @@ class FileDownlode {
             }
             
         } catch {
-            return "NoIMG"
+            return "Noimg"
         }
     }
-
     
+    func FileDitacter(path: String , FileAt:Save) -> UIImage {
+        if (path == "Noimg"){
+            return UIImage(systemName: "person.circle.fill")!
+        }else{
+            
+            
+            if (FileAt == Save.Temporary){
+                let temporaryURL = FileManager.default.temporaryDirectory
+                let temporaryPath = temporaryURL.appendingPathComponent(path).path
+            
+                return UIImage(contentsOfFile: temporaryPath) ?? UIImage(systemName: "person.circle.fill")!
+            }else if(FileAt == Save.Permanently) {
+                let documentsURL = FileManager.default.urls(
+                        for: .documentDirectory,
+                        in: .userDomainMask
+                )[0]
+                    
+                let Fullpath = documentsURL.appendingPathComponent(path).path
+                
+                return UIImage(contentsOfFile: Fullpath) ?? UIImage(systemName: "person.circle.fill")!
+            }else{
+                return UIImage(systemName: "person.circle.fill")!
+            }
+            
+        }
+    }
 }
-
 
 

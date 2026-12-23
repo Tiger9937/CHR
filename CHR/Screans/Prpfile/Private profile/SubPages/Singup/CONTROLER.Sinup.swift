@@ -83,29 +83,24 @@ class SINGIN_VC: UIViewController {
         return nil
     }
     
-    
-    // http://localhost:8000/Api/v1/users/register
-    
-    
-    func ONLINE(body:[String:Any]) async -> SINGUP_RES? {
+    func Online_POST(body:[String:Any]) async -> SINGUP_RES? {
         do {
             let data = try await internetcall.POST(
                 URI: "\(ServerName.baseURL.rawValue)users/register",
                 Body:body
             )
-
+            
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
-                        
+                        print(data)
             return try decoder.decode(SINGUP_RES.self, from: data)
-
+            
         } catch {
-
-            let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
+                let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
                 ErrorTitle: "Something Went Wrong",
                 Descrption: "Unable to connect to the server. Please try again later."
             )
-
+            print("Error stop 2")
             return nil
         }
     }
@@ -155,7 +150,7 @@ class SINGIN_VC: UIViewController {
                             Task{
                                 do{
                                     let Owner = try OWNER_Serv().GetOwnerThoughtID(ID: Userid)
-                                    let Singup = await self.ONLINE(body: [
+                                    let Singup = await self.Online_POST(body: [
                                         "username":"\(Owner.username)",
                                         "email": "\(Owner.email)",
                                         "password": "\(Owner.password)",
@@ -164,7 +159,7 @@ class SINGIN_VC: UIViewController {
                                         "coverimageURI": "\(Owner.coverimage)"
                                     ])
                                     
-                                    print("User become success fuly register::",Singup)
+                                    print("User become success fuly register::",Singup ?? "Nothing")
                                 }catch{}
                             }
                             return 200
@@ -204,8 +199,6 @@ class SINGIN_VC: UIViewController {
         OutsidelogLYT.addSubview(OutsideLogCNT)
         AlternativLOG_LYT.addSubview(AlternativeCNT)
 
-        
-        
         SinginCNT.onClickSingup = { FildINFO_Display,EmailID,Ownerid   in
             let Owner = OWNER_Serv()
             do{
@@ -233,7 +226,7 @@ class SINGIN_VC: UIViewController {
                         }
                     }
                 }
-                
+                 
                 let popUpCNT = SINGINPOPUP_CNT(uaers: OwnerResult)
                 let PopupLYT = POPUP_LYT(ParentView: self.view)
                 PopupLYT.addSubview(popUpCNT)
@@ -365,9 +358,4 @@ class SINGIN_VC: UIViewController {
         ])
         
     }
-    
-    
-    
 }
-
-

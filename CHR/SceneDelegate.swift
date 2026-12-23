@@ -27,14 +27,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         // let Allperson = ALLPERSON_LIST_VC()
         // let ALLuserChats = CHATBOARD()
         // let userLogin = LOGIN_VC()
-        let userSingin = SINGIN_VC()
+        // let userSingin = SINGIN_VC()
+        let forgatpassword = FORGETPASSWORD_VC()
         
 //        let UImediaWindow = MediaWindoVC()
         // let MainWindow = ViewController()
         
        // window?.rootViewController = REDwin
 //        window?.rootViewController = UIChatWindow
-        window?.rootViewController = userSingin
+        window?.rootViewController = forgatpassword
         
 
         
