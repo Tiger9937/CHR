@@ -34,6 +34,7 @@ class FORGETPASSWORD_VC: UIViewController {
         main()
     }
     
+    
     func Auto_Page_Sizing() {
         LYT.HEADER_LYT.translatesAutoresizingMaskIntoConstraints = false
         
