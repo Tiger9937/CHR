@@ -122,6 +122,8 @@ class SINGIN_CNT: UIView {
     let UsernameInput = UITextField()
     let EmailInput = UITextField()
     let PasswordInput = UITextField()
+    
+    
     let FildINFO = UILabel()
 
     let SignUpButton = UIButton(type: .system)
@@ -300,8 +302,6 @@ class SINGIN_CNT: UIView {
         field.leftViewMode = .always
     }
     
-
-    
     @objc func HendelSingupClick() {
         UIButton.animate(
                withDuration: 0.2,
@@ -365,6 +365,25 @@ class SINGIN_CNT: UIView {
     }
     
     
+    func InputFreeze(){
+        UsernameInput.isUserInteractionEnabled = false
+        EmailInput.isUserInteractionEnabled = false
+        PasswordInput.isUserInteractionEnabled = false
+        
+        UsernameInput.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.3)
+        EmailInput.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.3)
+        PasswordInput.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.3)
+    }
+    
+    func InputUnFreeze(){
+        UsernameInput.isUserInteractionEnabled = true
+        EmailInput.isUserInteractionEnabled = true
+        PasswordInput.isUserInteractionEnabled = true
+        
+        UsernameInput.textColor = APPCOLOR.ContentColor
+        EmailInput.textColor = APPCOLOR.ContentColor
+        PasswordInput.textColor = APPCOLOR.ContentColor
+    }
 }
 
 @available(iOS 18.4, *)
@@ -373,13 +392,12 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     let OTPStack = UIStackView()
     let VARIFICATIONBTN_LYT =  VARIFICATION_BTN_LYT()
     private var time: Timer?
-    private var TotalSeconds:Int
+    private var TotalSeconds:Int = 0
     
     var onVarifingTapped: ((String , UILabel) async -> Int)?
     var onResetTapped: (() -> Int)?
      
     // for how many second you wont to run the resend
-    
     private let ResetButton: UIButton = {
         let button = UIButton(type: .system)
         button.setTitle("Resend OTP", for: .normal)
@@ -418,14 +436,13 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
    
     
 
-    init(TotalSeconds: Int) {
-        self.TotalSeconds = TotalSeconds
-        super.init(frame: .zero)
-        TimeStart(GrantedSecond:TotalSeconds)
+    override init(frame: CGRect) {
+        super.init(frame: frame)
         Configur()
     }
+
     required init?(coder: NSCoder) {
-        fatalError("PRIVATE_PROFILE_INTREST_LYT has not been implemented")
+        fatalError("init(coder:) has not been implemented")
     }
     
     var CombineOTP: String {
@@ -619,13 +636,25 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         }
     }
     
+    // when varification success full torn off the resend button and make still this success button
+    
     func HendelReset(){
         OTPfilds.forEach{$0.text = ""}
     }
-    
     func TotalRemaningTime()->Int{
         return TotalSeconds
     }
+    
+    func HendelStart(TotalGivenSeconds:Int){
+        if(TotalSeconds <= 0){
+            self.TotalSeconds = TotalGivenSeconds
+            TimeStart(GrantedSecond:TotalSeconds)
+        }
+    }
+    
+ 
+    
+    
 
     @objc private func HandelResetTapped() {
         let TotalTime = onResetTapped?() ?? 300
@@ -684,9 +713,9 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                 messageLabel.textColor = .systemGreen
                 messageLabel.text = "Verification successful"
                 TimerStop()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
-                    TimeStart(GrantedSecond: TotalSeconds - 3)
-                }
+                ResetButton.setTitleColor(APPCOLOR.SubContentColor.withAlphaComponent(0.5), for: .normal)
+                ResetButton.addAction(  UIAction { _ in  }, for: .touchUpInside )
+                
             }else if(Result == 201){
                 messageLabel.textColor = .systemGreen
                 messageLabel.text = "User register successful"

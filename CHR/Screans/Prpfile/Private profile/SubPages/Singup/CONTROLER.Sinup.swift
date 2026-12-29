@@ -108,22 +108,28 @@ class SINGIN_VC: UIViewController {
         let DividerCNT = SINGIN_DIVIDER_CNT()
         let OutsideLogCNT = SINGIN_OUSIDE_CNT()
         let AlternativeCNT = SINGIN_ALTERNATIVE_CNT()
-        let Verification_CNT = EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
-        
+        let Verification_CNT = EMAIL_VERIFICATION_CNT()
         var Verification_CNTisactive = false
         
         func Email_Varification(Userid:UUID? , EmailInput:String , PasswordInput:String , UsernameInput:String ){
+            
+            
             let Haderview = CMPT.HEADER__CMPT
             Haderview.ButtonIshide(ishide: false)
             let VerificationCNT =  Verification_CNT
             
             SinginCNT.removeFromSuperview()
             InputLYT.addSubview(VerificationCNT)
+            
             Haderview.onClickBackbutton = {
                 
                 Haderview.ButtonIshide(ishide: true)
                 VerificationCNT.removeFromSuperview()
                 InputLYT.addSubview(SinginCNT)
+                
+                if(VerificationCNT.TotalRemaningTime() >= 0){
+                    Verification_CNTisactive = true
+                }
                 
                 NSLayoutConstraint.activate([
                     InputLYT.topAnchor.constraint(equalTo: GrupLYT.topAnchor, constant: 20),
@@ -135,7 +141,7 @@ class SINGIN_VC: UIViewController {
                     SinginCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
                     SinginCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
                 ])
-            }
+            } 
             VerificationCNT.onVarifingTapped = { OTP, messageLabel  in
             
                 messageLabel.text = "Loading..."
@@ -220,8 +226,11 @@ class SINGIN_VC: UIViewController {
                 VerificationCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
             ])
             
-            if(VerificationCNT.TotalRemaningTime() == 0){
-                Verification_CNTisactive = false
+            if(VerificationCNT.TotalRemaningTime() <= 0){
+                Verification_CNT.HendelStart(TotalGivenSeconds: 300)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 300) {
+                    SinginCNT.InputUnFreeze()
+                }
             }
         }
         
@@ -247,15 +256,19 @@ class SINGIN_VC: UIViewController {
                     let Owner = OWNER_Serv()
                     let OwnerResult = try Owner.GetOwner()
                     
+                    if(Verification_CNT.TotalRemaningTime() <= 0){
+                        Verification_CNTisactive = false
+                    }
+                    
                     if(Verification_CNTisactive){
                         FildINFO_Display.text = "OTP sending successful"
                         FildINFO_Display.textColor = .systemGreen
-                        
+                        SinginCNT.InputFreeze()
                         Email_Varification(Userid: nil, EmailInput: EmailID, PasswordInput: Password, UsernameInput: Username)
                     }else{ 
                         let popUpCNT = SINGINPOPUP_CNT(uaers: OwnerResult)
                         let PopupLYT = POPUP_LYT(ParentView: self.view)
-                        
+                        SinginCNT.InputFreeze()
                         PopupLYT.addSubview(popUpCNT) 
                         NSLayoutConstraint.activate([
                             popUpCNT.topAnchor.constraint(equalTo: PopupLYT.topAnchor , constant: 20),
@@ -263,7 +276,6 @@ class SINGIN_VC: UIViewController {
                             popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
                             popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20)
                         ])
-                        
                         popUpCNT.onUserselected = {email,userid  in
                             Task{
                                 PopupLYT.RemoveBlurEfect()
@@ -274,20 +286,27 @@ class SINGIN_VC: UIViewController {
                                 FildINFO_Display.textColor = .systemMint
                                 
                                 do{
-                                    guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(email)") else {
-                                        FildINFO_Display.text = "OTP sending failed"
-                                        FildINFO_Display.textColor = .systemRed
-                                        return
+                                    var ststuscode = 0
+                                    if(Verification_CNTisactive == false){
+                                        guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(email)") else {
+                                            FildINFO_Display.text = "OTP sending failed"
+                                            FildINFO_Display.textColor = .systemRed
+                                            return
+                                        }
+                                        ststuscode = isSendDone.statusCode
                                     }
-                                    
-                                    if (isSendDone.statusCode == 200) {
+                                    if (ststuscode == 200) {
                                         FildINFO_Display.text = "OTP sending successful"
                                         FildINFO_Display.textColor = .systemGreen
                                         Email_Varification(Userid: nil, 
                                                            EmailInput: email, PasswordInput: Password, 
                                                            UsernameInput: Username
                                         )
-                                        Verification_CNTisactive = true
+                                    }else if(Verification_CNTisactive){
+                                        Email_Varification(Userid: nil, 
+                                                           EmailInput: email, PasswordInput: Password, 
+                                                           UsernameInput: Username
+                                        )
                                     }
                                 }catch let error as ErrorService_info{
                                     switch error.statusCode {
@@ -314,20 +333,27 @@ class SINGIN_VC: UIViewController {
                                     FildINFO_Display.text = "Loading..."
                                     FildINFO_Display.textColor = .systemMint
                                     
-                                    guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(EmailID)") else {
-                                        FildINFO_Display.text = "OTP sending failed"
-                                        FildINFO_Display.textColor = .systemRed
-                                        return
+                                    var ststuscode = 0
+                                    if(Verification_CNTisactive == false){
+                                        guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(EmailID)") else {
+                                            FildINFO_Display.text = "OTP sending failed"
+                                            FildINFO_Display.textColor = .systemRed
+                                            return
+                                        }
+                                        ststuscode = isSendDone.statusCode
                                     }
-                                    
-                                    if (isSendDone.statusCode == 200) {
+                                    if (ststuscode == 200) {
                                         FildINFO_Display.text = "OTP sending successful"
                                         FildINFO_Display.textColor = .systemGreen
                                         Email_Varification(Userid: nil, 
                                                            EmailInput: EmailID, PasswordInput: Password, 
                                                            UsernameInput: Username
                                         )
-                                        Verification_CNTisactive = true
+                                    }else if(Verification_CNTisactive){
+                                        Email_Varification(Userid: nil, 
+                                                           EmailInput: EmailID, PasswordInput: Password, 
+                                                           UsernameInput: Username
+                                        )
                                     }
                                 }catch let error as ErrorService_info{ 
                                     
@@ -347,9 +373,6 @@ class SINGIN_VC: UIViewController {
                             }
                         }
                     }
-                    
-                    
-                
                 }catch{}
             }            
         }
