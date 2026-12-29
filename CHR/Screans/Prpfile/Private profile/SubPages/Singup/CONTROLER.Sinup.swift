@@ -16,6 +16,7 @@ struct Singin_LYTS {
     
 }
 
+
 @available(iOS 18.4, *)
 @MainActor
 class SINGIN_VC: UIViewController {
@@ -44,7 +45,7 @@ class SINGIN_VC: UIViewController {
             LYT.HEADER_LYT.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
             LYT.HEADER_LYT.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -10),
             LYT.HEADER_LYT.heightAnchor.constraint(equalToConstant: 60),
-
+            
         ])
     }
     
@@ -52,6 +53,7 @@ class SINGIN_VC: UIViewController {
         let Haderlayout = LYT.HEADER_LYT
         let Haderview = CMPT.HEADER__CMPT
         Haderview.translatesAutoresizingMaskIntoConstraints = false
+        Haderview.ButtonIshide(ishide: true)
         Haderlayout.addSubview(Haderview)
         
         NSLayoutConstraint.activate([
@@ -63,27 +65,21 @@ class SINGIN_VC: UIViewController {
     }
     
     
-    func Online(Path:String) async -> OWNER_RES? {
+    func Online(Path:String) async throws-> OWNER_RES? {
         do {
-            
-                let data = try await internetcall.GET(
-                    URI: "\(ServerName.baseURL.rawValue)users/\(Path)"
-                )
-                let decoder = JSONDecoder()
-                decoder.keyDecodingStrategy = .convertFromSnakeCase
-                
-                return try decoder.decode(OWNER_RES.self, from: data)
-        }
-        catch {
-            let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
-                ErrorTitle: "Somthing Went Worng",
-                Descrption: "Anable to connect to the server. We couldn't connect to our server right now If the problem continues, please try again later."
+            let data = try await internetcall.GET(
+                URI: "\(ServerName.baseURL.rawValue)users/\(Path)"
             )
+            let decoder = JSONDecoder()
+            decoder.keyDecodingStrategy = .convertFromSnakeCase
+            // 
+            return try decoder.decode(OWNER_RES.self, from: data)
+        } catch let error {
+            throw error
         }
-        return nil
     }
     
-    func Online_POST(body:[String:Any]) async -> SINGUP_RES? {
+    func Online_POST(body:[String:Any]) async throws-> SINGUP_RES? {
         do {
             let data = try await internetcall.POST(
                 URI: "\(ServerName.baseURL.rawValue)users/register",
@@ -92,16 +88,10 @@ class SINGIN_VC: UIViewController {
             
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
-                        print(data)
             return try decoder.decode(SINGUP_RES.self, from: data)
             
-        } catch {
-                let (WentWorng, Retrybutton) = ERRORVIEW.WentWorng(
-                ErrorTitle: "Something Went Wrong",
-                Descrption: "Unable to connect to the server. Please try again later."
-            )
-            print("Error stop 2")
-            return nil
+        } catch let error {
+            throw error
         }
     }
     
@@ -118,74 +108,122 @@ class SINGIN_VC: UIViewController {
         let DividerCNT = SINGIN_DIVIDER_CNT()
         let OutsideLogCNT = SINGIN_OUSIDE_CNT()
         let AlternativeCNT = SINGIN_ALTERNATIVE_CNT()
-        func Email_Varification(Userid:UUID){
-            let VerificationCNT =  EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
+        let Verification_CNT = EMAIL_VERIFICATION_CNT(TotalSeconds: 300)
+        
+        var Verification_CNTisactive = false
+        
+        func Email_Varification(Userid:UUID? , EmailInput:String , PasswordInput:String , UsernameInput:String ){
+            let Haderview = CMPT.HEADER__CMPT
+            Haderview.ButtonIshide(ishide: false)
+            let VerificationCNT =  Verification_CNT
+            
             SinginCNT.removeFromSuperview()
             InputLYT.addSubview(VerificationCNT)
-            // cll the server and vartying the otp and het the result
-            // if the result is successfull get the excat user from the coredata and get the other data like emal password etx..
-            // then call login for and during login remove the password
+            Haderview.onClickBackbutton = {
+                
+                Haderview.ButtonIshide(ishide: true)
+                VerificationCNT.removeFromSuperview()
+                InputLYT.addSubview(SinginCNT)
+                
+                NSLayoutConstraint.activate([
+                    InputLYT.topAnchor.constraint(equalTo: GrupLYT.topAnchor, constant: 20),
+                    InputLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor , constant: 20),
+                    InputLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor , constant: -20),
+                    
+                    SinginCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor),
+                    SinginCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
+                    SinginCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
+                    SinginCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
+                ])
+            }
             VerificationCNT.onVarifingTapped = { OTP, messageLabel  in
+            
+                messageLabel.text = "Loading..."
+                messageLabel.textColor = .systemMint
                 if(OTP == ""){
                     messageLabel.textColor = .systemYellow
                     messageLabel.text = "Plase Enter OTP"
-                   return 400
+                    return 400
                 }else if(OTP.count != 4){
-                    messageLabel.textColor = .systemRed
-                    messageLabel.text = "Enter 4 number of OTP"
                     return 420
                 }
                 
-                
-                    messageLabel.text = "Loading..."
-                    messageLabel.textColor = .systemMint
+                do{
+                    guard (try await self.Online(Path: "EmailVarification?EmailOTP=\(OTP)")) != nil else { return 400 }
                     
-                    guard let isSendDone = await self.Online(Path: "EmailVarification?EmailOTP=\(OTP)") else {
-                        return 400
-                    }
-                    
-                    return await MainActor.run {
-                        switch isSendDone.statusCode {
-                                case 200:
-                            Task{
-                                do{
-                                    let Owner = try OWNER_Serv().GetOwnerThoughtID(ID: Userid)
-                                    let Singup = await self.Online_POST(body: [
-                                        "username":"\(Owner.username)",
-                                        "email": "\(Owner.email)",
-                                        "password": "\(Owner.password)",
-                                        "fullname": "Hello world",
-                                        "avtarURI":"\(Owner.profileimg)",
-                                        "coverimageURI": "\(Owner.coverimage)"
-                                    ])
-                                    
-                                    print("User become success fuly register::",Singup ?? "Nothing")
-                                }catch{}
+                    do{
+                        // Store User on device
+                        var OwnerID = Userid
+                        if (OwnerID == nil) {
+                            let Ownerid = UUID()
+                            let Owner_profileimg__coverimg = imageColocation.allCases.randomElement()?.rawValue
+                            
+                            _ = OWNER_Serv().CreatOwner(
+                                id: Ownerid,
+                                email: EmailInput,
+                                password: PasswordInput,
+                                username: UsernameInput,
+                                profileimg: Owner_profileimg__coverimg,
+                                coverimage: Owner_profileimg__coverimg
+                            )
+                            OwnerID = Ownerid
+                        }
+                        
+                        let Owner = try OWNER_Serv().GetOwnerThoughtID(ID: OwnerID!)
+                        
+                        do{
+                            // Store User on Server
+                            let Singup = try await self.Online_POST(body: [
+                                "username":"\(Owner.username)",
+                                "email": "\(Owner.email)",
+                                "password": "\(Owner.password)",
+                                "fullname": "Hello world",
+                                "avtarURI":"\(Owner.profileimg)",
+                                "coverimageURI": "\(Owner.coverimage)"
+                            ])
+                            if(Singup?.statusCode == 200){
+                                return 201
                             }
-                            return 200
-                                case 350:
-                                    
-                                    return 230
-                                case 340:
-                                   
-                                    return 220
-
-                                default:
-                                    
-                                    return 420
-                                }
-                    }
+                        }catch let error as ErrorService_info{
+                            switch error.statusCode {
+                            case 329:
+                                return 405
+                            case 409:
+                                return 409
+                            case 405:
+                                return 405
+                            case 500:
+                                return 500
+                            default:
+                                return 200
+                            }
+                        }
+                    }catch{}
+                    
+                }catch let error as ErrorService_info{
+                    switch error.statusCode {
+                        case 350:
+                            return 230
+                        case 340:
+                            return 220
+                        default:
+                            return 300
+                    } 
+                }catch{}
+                return 200
             }
+            
             NSLayoutConstraint.activate([
                 VerificationCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor , constant: -20),
                 VerificationCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
                 VerificationCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
                 VerificationCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
-                InputLYT.heightAnchor.constraint( equalTo: GrupLYT.heightAnchor, multiplier: 0.54
-                )
             ])
+            
+            if(VerificationCNT.TotalRemaningTime() == 0){
+                Verification_CNTisactive = false
+            }
         }
-        
         
         view.addSubview(GrupLYT)
         view.addSubview(AlternativLOG_LYT)
@@ -198,113 +236,128 @@ class SINGIN_VC: UIViewController {
         DividerLYT.addSubview(DividerCNT)
         OutsidelogLYT.addSubview(OutsideLogCNT)
         AlternativLOG_LYT.addSubview(AlternativeCNT)
-
-        SinginCNT.onClickSingup = { FildINFO_Display,EmailID,Ownerid   in
-            let Owner = OWNER_Serv()
-            do{
-                let OwnerResult = try Owner.GetOwner()
-                if(OwnerResult.isEmpty == true){
-                    Task{
-                        FildINFO_Display.text = "Loading..."
-                        FildINFO_Display.textColor = .systemMint
+        
+        SinginCNT.onClickSingup = { FildINFO_Display,EmailID,Password,Username in
+            FildINFO_Display.text = "Loading..."
+            FildINFO_Display.textColor = .systemMint
+            
+            Task{
+                
+                do{
+                    let Owner = OWNER_Serv()
+                    let OwnerResult = try Owner.GetOwner()
+                    
+                    if(Verification_CNTisactive){
+                        FildINFO_Display.text = "OTP sending successful"
+                        FildINFO_Display.textColor = .systemGreen
                         
-                        guard let isSendDone = await self.Online(Path: "OTPSendOnemail?userEmail=\(EmailID)") else {
-                            FildINFO_Display.text = "OTP sending  failed"
-                            FildINFO_Display.textColor = .systemRed
-                            return
+                        Email_Varification(Userid: nil, EmailInput: EmailID, PasswordInput: Password, UsernameInput: Username)
+                    }else{ 
+                        let popUpCNT = SINGINPOPUP_CNT(uaers: OwnerResult)
+                        let PopupLYT = POPUP_LYT(ParentView: self.view)
+                        
+                        PopupLYT.addSubview(popUpCNT) 
+                        NSLayoutConstraint.activate([
+                            popUpCNT.topAnchor.constraint(equalTo: PopupLYT.topAnchor , constant: 20),
+                            popUpCNT.leadingAnchor.constraint(equalTo: PopupLYT.leadingAnchor , constant: 20),
+                            popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
+                            popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20)
+                        ])
+                        
+                        popUpCNT.onUserselected = {email,userid  in
+                            Task{
+                                PopupLYT.RemoveBlurEfect()
+                                popUpCNT.removeFromSuperview()
+                                PopupLYT.removeFromSuperview()
+                                
+                                FildINFO_Display.text = "Loading..."
+                                FildINFO_Display.textColor = .systemMint
+                                
+                                do{
+                                    guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(email)") else {
+                                        FildINFO_Display.text = "OTP sending failed"
+                                        FildINFO_Display.textColor = .systemRed
+                                        return
+                                    }
+                                    
+                                    if (isSendDone.statusCode == 200) {
+                                        FildINFO_Display.text = "OTP sending successful"
+                                        FildINFO_Display.textColor = .systemGreen
+                                        Email_Varification(Userid: nil, 
+                                                           EmailInput: email, PasswordInput: Password, 
+                                                           UsernameInput: Username
+                                        )
+                                        Verification_CNTisactive = true
+                                    }
+                                }catch let error as ErrorService_info{
+                                    switch error.statusCode {
+                                    case 325:
+                                        FildINFO_Display.text = error.message
+                                        FildINFO_Display.textColor = .systemYellow
+                                    case 400:
+                                        FildINFO_Display.text = error.message
+                                        FildINFO_Display.textColor = .systemRed
+                                    default:
+                                        return
+                                    }
+                                }catch{}
+                                
+                            }
                         }
-                        
-                        await MainActor.run {
-                                if isSendDone.success {
-                                    FildINFO_Display.text = "OTP sending successful"
-                                    FildINFO_Display.textColor = .systemGreen
-                                    Email_Varification(Userid: Ownerid)
-                                } else {
-                                    FildINFO_Display.text = "OTP sending  failed"
-                                    FildINFO_Display.textColor = .systemRed
-                                }
+                        popUpCNT.onIgnore = {
+                            Task{
+                                do{
+                                    PopupLYT.RemoveBlurEfect()
+                                    popUpCNT.removeFromSuperview()
+                                    PopupLYT.removeFromSuperview()
+                                    
+                                    FildINFO_Display.text = "Loading..."
+                                    FildINFO_Display.textColor = .systemMint
+                                    
+                                    guard let isSendDone = try await self.Online(Path: "OTPSendOnemail?userEmail=\(EmailID)") else {
+                                        FildINFO_Display.text = "OTP sending failed"
+                                        FildINFO_Display.textColor = .systemRed
+                                        return
+                                    }
+                                    
+                                    if (isSendDone.statusCode == 200) {
+                                        FildINFO_Display.text = "OTP sending successful"
+                                        FildINFO_Display.textColor = .systemGreen
+                                        Email_Varification(Userid: nil, 
+                                                           EmailInput: EmailID, PasswordInput: Password, 
+                                                           UsernameInput: Username
+                                        )
+                                        Verification_CNTisactive = true
+                                    }
+                                }catch let error as ErrorService_info{ 
+                                    
+                                    switch error.statusCode {
+                                    case 325:
+                                        FildINFO_Display.text = error.message
+                                        FildINFO_Display.textColor = .systemYellow
+                                    case 400:
+                                        FildINFO_Display.text = error.message
+                                        FildINFO_Display.textColor = .systemRed
+                                    default:
+                                        FildINFO_Display.text = error.message
+                                        FildINFO_Display.textColor = .systemRed
+                                    } 
+                                }catch{}
+                                
+                            }
                         }
                     }
-                }
-                 
-                let popUpCNT = SINGINPOPUP_CNT(uaers: OwnerResult)
-                let PopupLYT = POPUP_LYT(ParentView: self.view)
-                PopupLYT.addSubview(popUpCNT)
-                NSLayoutConstraint.activate([
-                    popUpCNT.topAnchor.constraint(equalTo: PopupLYT.topAnchor , constant: 20),
-                    popUpCNT.leadingAnchor.constraint(equalTo: PopupLYT.leadingAnchor , constant: 20),
-                    popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
-                    popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20)
-                ])
-                popUpCNT.onUserselected = {email,userid  in
-                    PopupLYT.RemoveBlurEfect()
-                    popUpCNT.removeFromSuperview()
-                    PopupLYT.removeFromSuperview()
-                    Task{
-                        FildINFO_Display.text = "Loading..."
-                        FildINFO_Display.textColor = .systemMint
-                        
-                        guard let isSendDone = await self.Online(Path:"OTPSendOnemail?userEmail=\(EmailID)") else {
-                            FildINFO_Display.text = "OTP sending  failed"
-                            FildINFO_Display.textColor = .systemRed
-                            print("program hear")
-                            return
-                        }
-                        
-                        await MainActor.run {
-                                if isSendDone.success {
-                                    FildINFO_Display.text = "OTP sending successful"
-                                    FildINFO_Display.textColor = .systemGreen
-                                    Email_Varification(Userid: UUID(uuidString: userid)!)
-                                } else {
-                                    FildINFO_Display.text = "OTP sending  failed"
-                                    FildINFO_Display.textColor = .systemRed
-                                }
-                        }
-                    }
-                }
-                popUpCNT.onIgnore = {
-                    PopupLYT.RemoveBlurEfect()
-                    popUpCNT.removeFromSuperview()
-                    PopupLYT.removeFromSuperview()
-                    Task{
-                        FildINFO_Display.text = "Loading..."
-                        FildINFO_Display.textColor = .systemMint
-                        
-                        guard let isSendDone = await self.Online(Path:"OTPSendOnemail?userEmail=\(EmailID)") else {
-                            FildINFO_Display.text = "OTP sending  failed"
-                            FildINFO_Display.textColor = .systemRed
-                            return
-                        }
-                        
-                        await MainActor.run {
-                                if isSendDone.success {
-                                    FildINFO_Display.text = "OTP sending successful"
-                                    FildINFO_Display.textColor = .systemGreen
-                                    Email_Varification(Userid: Ownerid)
-                                } else {
-                                    FildINFO_Display.text = "OTP sending  failed"
-                                    FildINFO_Display.textColor = .systemRed
-                                }
-                        }
-                    }
-
-                }
-            }catch{}
+                    
+                    
+                
+                }catch{}
+            }            
         }
         
         
         
         
         
-//        VerificationCNT.onResetTapped = {
-//            return 300
-//        }
-//        
-//        VerificationCNT.onVarifingTapped = { Data in print(Data)
-
-//        }
-       
         
         NSLayoutConstraint.activate([
             GrupLYT.topAnchor.constraint(
@@ -318,33 +371,34 @@ class SINGIN_VC: UIViewController {
             InputLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor , constant: 20),
             InputLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor , constant: -20),
             
-                SinginCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor),
-                SinginCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
-                SinginCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
-                SinginCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
+            SinginCNT.topAnchor.constraint(equalTo: InputLYT.topAnchor),
+            SinginCNT.leadingAnchor.constraint(equalTo: InputLYT.leadingAnchor),
+            SinginCNT.trailingAnchor.constraint(equalTo: InputLYT.trailingAnchor),
+            SinginCNT.bottomAnchor.constraint(equalTo: InputLYT.bottomAnchor),
             
             DividerLYT.topAnchor.constraint(equalTo: InputLYT.bottomAnchor, constant: 20),
             DividerLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 35),
             DividerLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -35),
+            DividerLYT.heightAnchor.constraint(equalToConstant: 20),
             
-                DividerCNT.topAnchor.constraint(equalTo: DividerLYT.topAnchor, ),
-                DividerCNT.leadingAnchor.constraint(equalTo: DividerLYT.leadingAnchor),
-                DividerCNT.trailingAnchor.constraint(equalTo: DividerLYT.trailingAnchor),
-                DividerCNT.bottomAnchor.constraint(equalTo: DividerLYT.bottomAnchor),
+            DividerCNT.topAnchor.constraint(equalTo: DividerLYT.topAnchor, ),
+            DividerCNT.leadingAnchor.constraint(equalTo: DividerLYT.leadingAnchor),
+            DividerCNT.trailingAnchor.constraint(equalTo: DividerLYT.trailingAnchor),
+            DividerCNT.bottomAnchor.constraint(equalTo: DividerLYT.bottomAnchor),
             
             OutsidelogLYT.topAnchor.constraint(equalTo: DividerLYT.bottomAnchor , constant: 10),
             OutsidelogLYT.leadingAnchor.constraint(equalTo: GrupLYT.leadingAnchor, constant: 20),
             OutsidelogLYT.trailingAnchor.constraint(equalTo: GrupLYT.trailingAnchor, constant: -20),
             OutsidelogLYT.bottomAnchor.constraint(equalTo: GrupLYT.bottomAnchor, constant: -10),
+            OutsidelogLYT.heightAnchor.constraint(equalToConstant: 100),
             
-           
             
             OutsideLogCNT.topAnchor.constraint(equalTo: OutsidelogLYT.topAnchor, constant: 10),
             OutsideLogCNT.leadingAnchor.constraint(equalTo: OutsidelogLYT.leadingAnchor, constant: 20),
             OutsideLogCNT.trailingAnchor.constraint(equalTo: OutsidelogLYT.trailingAnchor, constant: -20),
-            OutsideLogCNT.bottomAnchor.constraint(equalTo: OutsidelogLYT.bottomAnchor, constant: -20),
+            OutsideLogCNT.bottomAnchor.constraint(equalTo: OutsidelogLYT.bottomAnchor, constant: -10),
             
-           //  DividerCNT.bottomAnchor.constraint(equalTo: DividerLYT.bottomAnchor, constant: -10)
+            //  DividerCNT.bottomAnchor.constraint(equalTo: DividerLYT.bottomAnchor, constant: -10)
             
             AlternativLOG_LYT.topAnchor.constraint(equalTo:GrupLYT.bottomAnchor , constant: 10),
             AlternativLOG_LYT.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 10),
@@ -356,6 +410,8 @@ class SINGIN_VC: UIViewController {
             AlternativeCNT.centerXAnchor.constraint(equalTo: view.centerXAnchor),
             AlternativeCNT.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -20),
         ])
+        
+        
         
     }
 }

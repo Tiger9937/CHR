@@ -190,6 +190,7 @@ class FORGETPASSWORD_DIVIDER_CNT:UIView {
 }
 
 class FORGETPASSWORD_INPUTS_CNT:UIView{
+    // remove extar space after writing email
     
     private let EmailFild: UITextField = {
         let fild = UITextField()

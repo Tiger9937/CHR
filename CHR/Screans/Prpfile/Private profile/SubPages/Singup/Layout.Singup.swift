@@ -54,6 +54,7 @@ class SINGUP_INPUTS_LYT: UIView{
     private func Configur() {
         translatesAutoresizingMaskIntoConstraints = false
         layer.cornerRadius = 15
+       // backgroundColor = .yellow
         clipsToBounds = true
     }
 
@@ -91,7 +92,7 @@ class SINGUP_DIVIDER_LYT: UIView{
     
     private func Configur() {
         translatesAutoresizingMaskIntoConstraints = false
-        // backgroundColor = .green
+       //  backgroundColor = .green
         layer.cornerRadius = 15
     }
 }
@@ -108,7 +109,7 @@ class SINGUP_OUTSIDE_LOG_LYT: UIView{
     
     private func Configur() {
         translatesAutoresizingMaskIntoConstraints = false
-//        backgroundColor = .systemMint
+      //  backgroundColor = .systemMint
         layer.cornerRadius = 15
     }
 }

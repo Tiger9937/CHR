@@ -6,6 +6,8 @@ class SINGIN_TITLE_CNT: UIView {
     // MARK: Subviews
 
     let Title = UILabel()
+    let BackButton = UIButton(type: .system)
+    var onClickBackbutton:(()->Void)?
 
     // MARK: Initialize
 
@@ -23,8 +25,10 @@ class SINGIN_TITLE_CNT: UIView {
     private func Configur(title: String) {
 
         translatesAutoresizingMaskIntoConstraints = false
+
         APPCOLOR.CurrentThem()
 
+        // Title
         Title.translatesAutoresizingMaskIntoConstraints = false
 
         let AttributedTitle = NSMutableAttributedString(string: title)
@@ -49,17 +53,63 @@ class SINGIN_TITLE_CNT: UIView {
         Title.textAlignment = .center
         Title.font = UIFont.boldSystemFont(ofSize: 30)
 
+        // Back Button
+        BackButton.translatesAutoresizingMaskIntoConstraints = false
+        BackButton.setImage(
+            UIImage(systemName: "chevron.left"),
+            for: .normal
+        )
+        BackButton.layer.cornerRadius = 20
+        BackButton.tintColor = APPCOLOR.ContentColor
+        BackButton.contentHorizontalAlignment = .center
+        BackButton.backgroundColor = APPCOLOR.LayoutToperColor
+        BackButton.addTarget(
+            self,
+            action: #selector(BackButtonTapped),
+            for: .touchUpInside
+        )
         addSubview(Title)
+        addSubview(BackButton)
 
         NSLayoutConstraint.activate([
+
+            // Title
             Title.centerXAnchor.constraint(equalTo: centerXAnchor),
             Title.centerYAnchor.constraint(equalTo: centerYAnchor),
-            Title.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 10),
-            Title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -10)
+            Title.leadingAnchor.constraint(greaterThanOrEqualTo: leadingAnchor, constant: 50),
+            Title.trailingAnchor.constraint(lessThanOrEqualTo: trailingAnchor, constant: -10),
+
+            // Back Button
+            BackButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
+            BackButton.centerYAnchor.constraint(equalTo: centerYAnchor),
+            BackButton.widthAnchor.constraint(equalToConstant: 40),
+            BackButton.heightAnchor.constraint(equalToConstant: 40)
+
         ])
+
+        
+    }
+    func ButtonIshide(ishide:Bool){
+        BackButton.isHidden = ishide
+    }
+    @objc private func BackButtonTapped() {
+        UIButton.animate(
+               withDuration: 0.2,
+               animations: {
+                   self.BackButton.transform =
+                       CGAffineTransform(scaleX: 0.90, y: 0.85)
+               }
+           ) { _ in
+               UIButton.animate(withDuration: 0.35) {
+                   self.BackButton.transform = .identity
+               }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.40) { [self] in
+            onClickBackbutton?()
+        }
+        
     }
 }
-
 
 // open a potel for resend working area
 // Apply the Varifing area click and change somthign while someone click the varification botten
@@ -77,7 +127,7 @@ class SINGIN_CNT: UIView {
     let SignUpButton = UIButton(type: .system)
     let ForgGotButton = UIButton(type: .system)
     
-    var onClickSingup:((_ FildINFO:UILabel , _ email:String , _ Ownerid:UUID)->Void)?
+    var onClickSingup:((_ FildINFO:UILabel , _ email:String ,_ Password:String , _ Username:String)->Void)?
     var onPopup:(()->Void)?
 
     // MARK: - Initialize
@@ -94,7 +144,7 @@ class SINGIN_CNT: UIView {
 
     // MARK: - Configuration
     private func Configur() {
-
+        
         translatesAutoresizingMaskIntoConstraints = false
         // Username
         styleInput(UsernameInput, placeholder: "Enter your username")
@@ -310,26 +360,8 @@ class SINGIN_CNT: UIView {
         
         FildINFO.text = "if don't know your password"
         FildINFO.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
-        
-        
-        // Create Owner
-        
-        var Ownerid: UUID? = UUID()
-        let Owner_profileimg__coverimg = imageColocation.allCases.randomElement()?.rawValue
-        let Owner = OWNER_Serv().CreatOwner(
-            id: Ownerid!,
-            email: EmailInput.text!,
-            password: PasswordInput.text!,
-            username: UsernameInput.text!,
-            profileimg: Owner_profileimg__coverimg,
-            coverimage: Owner_profileimg__coverimg
-        )
-        
-        if(Owner == false){
-            Ownerid = nil
-        }
                 
-        onClickSingup!(FildINFO, EmailInput.text!, Ownerid! )
+        onClickSingup!(FildINFO, EmailInput.text!, PasswordInput.text!, UsernameInput.text! )
     }
     
     
@@ -407,7 +439,6 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     }
     
     func TimeStart(GrantedSecond:Int){
-        
         TotalSeconds = GrantedSecond
         time = Timer.scheduledTimer( withTimeInterval: 1.0, repeats: true ) { [weak self] timer in
             
@@ -510,21 +541,30 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         VarifingButton.translatesAutoresizingMaskIntoConstraints = false
         TimerStackview.translatesAutoresizingMaskIntoConstraints = false
         NSLayoutConstraint.activate([
+
             TimerStackview.topAnchor.constraint(equalTo: OTPStack.bottomAnchor),
             TimerStackview.leadingAnchor.constraint(equalTo: leadingAnchor),
             TimerStackview.trailingAnchor.constraint(equalTo: trailingAnchor),
             TimerStackview.heightAnchor.constraint(equalToConstant: 50),
-            
-            
-            VARIFICATIONBTN_LYT.topAnchor.constraint(equalTo: TimerStackview.bottomAnchor , constant: 10),
+
+            VARIFICATIONBTN_LYT.topAnchor.constraint(
+                equalTo: TimerStackview.bottomAnchor,
+                constant: 10
+            ),
             VARIFICATIONBTN_LYT.leadingAnchor.constraint(equalTo: leadingAnchor),
             VARIFICATIONBTN_LYT.trailingAnchor.constraint(equalTo: trailingAnchor),
             VARIFICATIONBTN_LYT.heightAnchor.constraint(equalToConstant: 50),
-            
-                VarifingButton.topAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.topAnchor),
-                VarifingButton.leadingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.leadingAnchor , constant: 50),
-                VarifingButton.trailingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.trailingAnchor , constant: -50),
-                VarifingButton.bottomAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.bottomAnchor)
+
+            VarifingButton.topAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.topAnchor),
+            VarifingButton.leadingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.leadingAnchor, constant: 50),
+            VarifingButton.trailingAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.trailingAnchor, constant: -50),
+            VarifingButton.bottomAnchor.constraint(equalTo: VARIFICATIONBTN_LYT.bottomAnchor),
+
+            // ADD THIS
+            VARIFICATIONBTN_LYT.bottomAnchor.constraint(
+                equalTo: bottomAnchor,
+                constant: -10
+            )
         ])
         
         
@@ -581,6 +621,10 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
     
     func HendelReset(){
         OTPfilds.forEach{$0.text = ""}
+    }
+    
+    func TotalRemaningTime()->Int{
+        return TotalSeconds
     }
 
     @objc private func HandelResetTapped() {
@@ -643,6 +687,48 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
                     TimeStart(GrantedSecond: TotalSeconds - 3)
                 }
+            }else if(Result == 201){
+                messageLabel.textColor = .systemGreen
+                messageLabel.text = "User register successful"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
+            }else if (Result == 500){
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "User not created Please Try again"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
+            }else if(Result == 405){
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "Must to provide image or image path"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                } 
+            }else if(Result == 409){
+                messageLabel.textColor = .systemYellow
+                messageLabel.text = "User Already Registered"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                } 
+            }else if(Result == 329){
+                messageLabel.textColor = .systemRed
+                messageLabel.text = "No more action allowed try again later"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                } 
+            }else if(Result == 300){
+                messageLabel.textColor = .systemRed
+                messageLabel.text = "Something went wrong try again later"
+                TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                } 
             }
         }
         
@@ -652,6 +738,10 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
         
         
     }
+    
+    
+    
+    
 
 }
 
@@ -790,10 +880,6 @@ class SINGIN_DIVIDER_CNT: UIView {
         ])
         
     }
-
-    override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: 20)
-    }
 }
 
 class SINGIN_OUSIDE_CNT: UIView {
@@ -877,10 +963,6 @@ class SINGIN_OUSIDE_CNT: UIView {
         guard let provider = Provider(rawValue: sender.tag) else { return }
         onTap?(provider)
     }
-
-    override var intrinsicContentSize: CGSize {
-        CGSize(width: UIView.noIntrinsicMetric, height: 44)
-    }
 }
 
 class SINGIN_ALTERNATIVE_CNT: UIView {
@@ -950,7 +1032,7 @@ class SINGINPOPUP_CNT:UIView{
 //    let Popup_Username = UILabel()
 //    let Popup_UserEmail = UILabel()
     private var Popup_SelectedUsers: [UIView] = []
-    var onUserselected:((_ Mailid:String , _ Userid:String)->Void)?
+    var onUserselected:((_ Mailid:String , _ Userid:UUID)->Void)?
     var onIgnore:(()->Void)?
     var Users: [OWNER_MODEL]
     
@@ -1199,7 +1281,7 @@ class SINGINPOPUP_CNT:UIView{
 
     }
     var Emailid:String?
-    var ID:String?
+    var ID:UUID?
 
     @objc private func HandelUserselected(_ sender: UITapGestureRecognizer) {
         guard let selectedUser = sender.view else { return }
@@ -1233,9 +1315,9 @@ class SINGINPOPUP_CNT:UIView{
             let email = user.subviews[1] as? UILabel
             let userid = user.subviews[3] as? UILabel
             Emailid = email!.text?.replacingOccurrences(of: "@ ", with: "", range: email!.text?.range(of: "@ ")) ?? ""
-            ID = userid?.text
+            ID = UUID(uuidString: (userid?.text)!)
         }
-        onUserselected!(Emailid ?? "", ID ?? "")
+        onUserselected!(Emailid ?? "", ID! )
     }
     
     @objc private func HandelUserIgnore(){

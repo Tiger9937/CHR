@@ -22,17 +22,18 @@ struct RegisterRequest: Encodable {
 
 
 
-struct SINGUP_RES:Decodable{
-       let statusCode: Int
-       let data: SINGUP_MODEL
-       let message: String
-       let success: Bool
+struct SINGUP_RES: Decodable {
+    let statusCode: Int
+    let data: SINGUP_MODEL
+    let message: String
+    let success: Bool
 }
 
-
-struct SINGUP_MODEL:Decodable {
-    let username:String
-    let email:String
-    let fullname:String
-    let avtar:String
+struct SINGUP_MODEL: Decodable {
+    let id: String
+    let username: String
+    let email: String
+    let avtar: String
+    let coverimage: String
+    let location: String
 }

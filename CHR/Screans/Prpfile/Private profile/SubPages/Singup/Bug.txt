@@ -1,0 +1,4 @@
+1. after varification time out is not bing able to restart
+2. one user tring to singin and varification is active and when user comback and chnage again this can still reffer old user detailing
+
+3. 

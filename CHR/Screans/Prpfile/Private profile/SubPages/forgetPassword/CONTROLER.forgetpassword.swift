@@ -62,8 +62,9 @@ class FORGETPASSWORD_VC: UIViewController {
     }
     
     
-    func Online_POST(body:[String:Any]) async throws -> FORGETPASSWORD_RES {
+    func Online_POST(body:[String:Any]) async throws -> FORGETPASSWORD_RES? {
         do {
+            print(body)
             let data = try await internetcall.POST(
                 URI: "\(ServerName.baseURL.rawValue)users/forgetpassword",
                 Body:body
@@ -126,7 +127,7 @@ class FORGETPASSWORD_VC: UIViewController {
                     PopupLYT.removeFromSuperview()
                     
                     do{
-                        let SelectedOwner = try Owner.GetOwnerThoughtID(ID:UUID(uuidString: userid)!)
+                        let SelectedOwner = try Owner.GetOwnerThoughtID(ID: userid)
                         self.SelectedAcountView(
                             GrupLYT:GrupLYT, ChooseAcountCNT: ChooseAcountCNT,
                             UserfinderLYT: UserfinderLYT,
@@ -182,8 +183,6 @@ class FORGETPASSWORD_VC: UIViewController {
                     PopupLYT.removeFromSuperview()
                 }
             }catch{}
-             
-            
         }
         
         inputsCNT.onVarificationClick = {Emailid,Password,Conformedpassword,InformedLabel  in
@@ -195,10 +194,9 @@ class FORGETPASSWORD_VC: UIViewController {
                           "email":"\(Emailid)",
                           "password":"\(Conformedpassword)"
                     ])
-                    print("DD:",Result)
-                    if (Result.statusCode == 200){
+                    if (Result!.statusCode == 200){
                         InformedLabel.textColor = .systemGreen
-                        InformedLabel.text = Result.message
+                        InformedLabel.text = Result?.message
                     }
                 }catch let error as ErrorService_info{
                     switch error.statusCode {

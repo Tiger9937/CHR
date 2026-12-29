@@ -22,7 +22,7 @@ struct FORGETPASSWORD_USER: Decodable {
     let email: String
     let fullname: String
     let avtar: String
-    let isActive: Bool
+    let coverimage: String
     let location: String
     let createdAt: String
     let updatedAt: String
