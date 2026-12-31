@@ -705,9 +705,11 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                 
             }else if(Result == 220){ // otp expi
                 TimerStop()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
+                    TimeStart(GrantedSecond: TotalSeconds - 3)
+                }
                 messageLabel.textColor = .systemYellow
                 messageLabel.text = "OTP Expired"
-                TimeStart(GrantedSecond: 4)
                 
             }else if(Result == 200){
                 messageLabel.textColor = .systemGreen
@@ -744,14 +746,14 @@ class EMAIL_VERIFICATION_CNT: UIView , UITextFieldDelegate, UITextViewDelegate{
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
                     TimeStart(GrantedSecond: TotalSeconds - 3)
                 } 
-            }else if(Result == 329){
+            }else if(Result == 429){
                 messageLabel.textColor = .systemRed
                 messageLabel.text = "No more action allowed try again later"
                 TimerStop()
                 DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [self] in
                     TimeStart(GrantedSecond: TotalSeconds - 3)
                 } 
-            }else if(Result == 300){
+            }else if(Result == 400){
                 messageLabel.textColor = .systemRed
                 messageLabel.text = "Something went wrong try again later"
                 TimerStop()

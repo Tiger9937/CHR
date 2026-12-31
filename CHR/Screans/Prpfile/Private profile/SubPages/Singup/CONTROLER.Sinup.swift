@@ -67,14 +67,16 @@ class SINGIN_VC: UIViewController {
     
     func Online(Path:String) async throws-> OWNER_RES? {
         do {
+            
             let data = try await internetcall.GET(
                 URI: "\(ServerName.baseURL.rawValue)users/\(Path)"
             )
             let decoder = JSONDecoder()
             decoder.keyDecodingStrategy = .convertFromSnakeCase
-            // 
             return try decoder.decode(OWNER_RES.self, from: data)
+            
         } catch let error {
+            print(error)
             throw error
         }
     }
@@ -153,70 +155,74 @@ class SINGIN_VC: UIViewController {
                 }else if(OTP.count != 4){
                     return 420
                 }
-                
-                do{
-                    guard (try await self.Online(Path: "EmailVarification?EmailOTP=\(OTP)")) != nil else { return 400 }
-                    
+
                     do{
-                        // Store User on device
-                        var OwnerID = Userid
-                        if (OwnerID == nil) {
-                            let Ownerid = UUID()
-                            let Owner_profileimg__coverimg = imageColocation.allCases.randomElement()?.rawValue
-                            
-                            _ = OWNER_Serv().CreatOwner(
-                                id: Ownerid,
-                                email: EmailInput,
-                                password: PasswordInput,
-                                username: UsernameInput,
-                                profileimg: Owner_profileimg__coverimg,
-                                coverimage: Owner_profileimg__coverimg
-                            )
-                            OwnerID = Ownerid
+                        guard let IsvarificationSuccess = try await self.Online(Path: "EmailVarification?EmailOTP=\(OTP)") else {
+                            return 0
                         }
+
+                        if(IsvarificationSuccess.success){
+                            do{
+                                // Store User on device
+                                var OwnerID = Userid
+                                if (OwnerID == nil) {
+                                    let Ownerid = UUID()
+                                    let Owner_profileimg__coverimg = imageColocation.allCases.randomElement()?.rawValue
+                                    
+                                    _ = OWNER_Serv().CreatOwner(
+                                        id: Ownerid,
+                                        email: EmailInput,
+                                        password: PasswordInput,
+                                        username: UsernameInput,
+                                        profileimg: Owner_profileimg__coverimg,
+                                        coverimage: Owner_profileimg__coverimg
+                                    )
+                                    OwnerID = Ownerid
+                                }
+                                
+                                let Owner = try OWNER_Serv().GetOwnerThoughtID(ID: OwnerID!)
+                                
+                                do{
+                                    // Store User on Server
+                                    let Singup = try await self.Online_POST(body: [
+                                        "username":"\(Owner.username)",
+                                        "email": "\(Owner.email)",
+                                        "password": "\(Owner.password)",
+                                        "fullname": "Hello world",
+                                        "avtarURI":"\(Owner.profileimg)",
+                                        "coverimageURI": "\(Owner.coverimage)"
+                                    ])
+                                    if(Singup?.statusCode == 200){
+                                        return 201
+                                    }
+                                }catch let error as ErrorService_info{
+                                    switch error.statusCode {
+                                    case 329:
+                                        return 405
+                                    case 409:
+                                        return 409
+                                    case 405:
+                                        return 405
+                                    case 500:
+                                        return 500
+                                    default:
+                                        return 200
+                                    }
+                                }
+                            }catch{}
+                        } 
                         
-                        let Owner = try OWNER_Serv().GetOwnerThoughtID(ID: OwnerID!)
-                        
-                        do{
-                            // Store User on Server
-                            let Singup = try await self.Online_POST(body: [
-                                "username":"\(Owner.username)",
-                                "email": "\(Owner.email)",
-                                "password": "\(Owner.password)",
-                                "fullname": "Hello world",
-                                "avtarURI":"\(Owner.profileimg)",
-                                "coverimageURI": "\(Owner.coverimage)"
-                            ])
-                            if(Singup?.statusCode == 200){
-                                return 201
-                            }
-                        }catch let error as ErrorService_info{
-                            switch error.statusCode {
-                            case 329:
-                                return 405
-                            case 409:
-                                return 409
-                            case 405:
-                                return 405
-                            case 500:
-                                return 500
-                            default:
-                                return 200
-                            }
-                        }
-                    }catch{}
-                    
-                }catch let error as ErrorService_info{
-                    switch error.statusCode {
-                        case 350:
-                            return 230
-                        case 340:
+                    }catch let error as ErrorService_info{
+                        switch error.statusCode {
+                        case 450:
                             return 220
+                        case 440:
+                            return 230
                         default:
                             return 300
-                    } 
-                }catch{}
-                return 200
+                        } 
+                    }catch{}
+                    return 200
             }
             
             NSLayoutConstraint.activate([
@@ -343,8 +349,7 @@ class SINGIN_VC: UIViewController {
                                         ststuscode = isSendDone.statusCode
                                     }
                                     if (ststuscode == 200) {
-                                        FildINFO_Display.text = "OTP sending successful"
-                                        FildINFO_Display.textColor = .systemGreen
+                                        
                                         Email_Varification(Userid: nil, 
                                                            EmailInput: EmailID, PasswordInput: Password, 
                                                            UsernameInput: Username

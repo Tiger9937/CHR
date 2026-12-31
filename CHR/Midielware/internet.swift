@@ -66,22 +66,39 @@ class INTERNET{
         
         let IsinternetOn = NetworkService.shared.Networkstatus()
         if(!IsinternetOn){
-            throw ErrorService.AllNetworkError.Usernetoff(code: 1001)
+            throw ErrorService_info(
+                statusCode: 1001,
+                message: "Your internet is off , No internet connection"
+            )
         }
         
         let endpoint = "\(URI)"
         guard URL(string: endpoint) != nil else{
-            throw ErrorService.AllNetworkError.InvalidURL(code: 1002)
+            throw ErrorService_info(
+                statusCode: 1002,
+                message: "Your Given url is not valid , Invalid URL"
+            )
         }
         
         let (data,response) = try await URLSession.shared.data(from: URL(string: endpoint)!)
         
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw ErrorService.AllNetworkError.ServerError(code: 1003)
+            throw ErrorService_info(
+                statusCode: 1003,
+                message: "Server not Responding, Server/network request failed"
+            )
         }
-        
+                    
         guard (200...299).contains(httpResponse.statusCode) else {
-            throw ErrorService.AllNetworkError.ServerErrorCode(statusCode:httpResponse.statusCode )
+            let serverMessage = String(
+                data: data,
+                encoding: .utf8
+            ) ?? "Unknown file"
+                        
+            throw ErrorService_info(
+                statusCode: httpResponse.statusCode,
+                message: "\( ExtractErrorMessage(from: serverMessage) ?? "Unknown Res")"
+            )
         }
         
         return data

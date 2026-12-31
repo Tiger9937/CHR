@@ -15,7 +15,7 @@ class FORGETPASSWORD_CHOOSEACCOUNT_CNT:UIView{
     let descriptionLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = "Continue using an account saved on this device."
+        label.text = "Continue using an existing account "
         label.font = .systemFont(ofSize: 10, weight: .regular)
         label.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.8)
         label.numberOfLines = 2
