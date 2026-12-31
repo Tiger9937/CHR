@@ -120,12 +120,11 @@ class FORGETPASSWORD_VC: UIViewController {
                 let popUpCNT = SINGINPOPUP_CNT(uaers: OwnerResult)
                 let PopupLYT = POPUP_LYT(ParentView: self.view)
                 PopupLYT.addSubview(popUpCNT)
-
+                
                 popUpCNT.onUserselected = {email,userid  in
                     PopupLYT.RemoveBlurEfect()
                     popUpCNT.removeFromSuperview()
                     PopupLYT.removeFromSuperview()
-                    
                     do{
                         let SelectedOwner = try Owner.GetOwnerThoughtID(ID: userid)
                         self.SelectedAcountView(
@@ -143,6 +142,47 @@ class FORGETPASSWORD_VC: UIViewController {
                         DividerLYT.removeFromSuperview()
                         inputsCNT.removeFromSuperview()
                         InputsLYT.addSubview(AfterChooseAcountinputsCNT)
+                        
+                        AfterChooseAcountinputsCNT.onRestClick = {Password,Conformedpassword,Informinglabel in 
+                            Task{
+                                do{
+                                    let Result = try await self.Online_POST(body: [
+                                          "email":"\(SelectedOwner.email)",
+                                          "password":"\(Conformedpassword)"
+                                    ])
+                                    if (Result!.statusCode == 200){
+                                        Informinglabel.textColor = .systemGreen
+                                        Informinglabel.text = Result?.message
+                                    }
+                                }catch let error as ErrorService_info{
+                                    switch error.statusCode {
+                                        case 404:
+                                            Informinglabel.textColor = .systemYellow
+                                            Informinglabel.text = error.message
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [] in
+                                                Informinglabel.text = "If Remember password"
+                                                Informinglabel.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+                                            }
+                                        case 400:
+                                            Informinglabel.textColor = .systemRed
+                                            Informinglabel.text = error.message
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [] in
+                                                Informinglabel.text = "If Remember password"
+                                                Informinglabel.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+                                            }
+                                        case 500:
+                                            Informinglabel.textColor = .systemRed
+                                            Informinglabel.text = error.message
+                                            DispatchQueue.main.asyncAfter(deadline: .now() + 5) { [] in
+                                                Informinglabel.text = "If Remember password"
+                                                Informinglabel.textColor = APPCOLOR.ContentColor.withAlphaComponent(0.5)
+                                            }
+                                    default:
+                                        return
+                                    }
+                                }catch{}
+                            }
+                        }
 
                         NSLayoutConstraint.activate([
                             InputsLYT.topAnchor.constraint(
@@ -167,16 +207,19 @@ class FORGETPASSWORD_VC: UIViewController {
                                 equalTo: InputsLYT.bottomAnchor
                             )
                         ])
-
                         self.view.layoutIfNeeded()
+                        
+                        
                     }catch{}
                 }
+                
                 NSLayoutConstraint.activate([
                     popUpCNT.topAnchor.constraint(equalTo: PopupLYT.topAnchor , constant: 20),
                     popUpCNT.leadingAnchor.constraint(equalTo: PopupLYT.leadingAnchor , constant: 20),
                     popUpCNT.trailingAnchor.constraint(equalTo: PopupLYT.trailingAnchor , constant: -20),
                     popUpCNT.bottomAnchor.constraint(equalTo: PopupLYT.bottomAnchor, constant: -20),
                 ])
+                
                 popUpCNT.onIgnore = {
                     PopupLYT.RemoveBlurEfect()
                     popUpCNT.removeFromSuperview()
@@ -294,7 +337,7 @@ class FORGETPASSWORD_VC: UIViewController {
             AfterchooseCNT.bottomAnchor.constraint(equalTo: UserfinderLYT.bottomAnchor ),
         ])
         
-        AfterchooseCNT.onClickDelete = {
+        AfterchooseCNT.onClickDelete = { [self] in
             AfterchooseCNT.removeFromSuperview()
             AfterChooseAcountinputsCNT.removeFromSuperview()
             UserfinderLYT.removeFromSuperview()
@@ -319,7 +362,7 @@ class FORGETPASSWORD_VC: UIViewController {
                 }
             )
             
-            
+
             UserfinderLYT.addSubview(ChooseAcountCNT)
             DividerLYT.addSubview(DivideCNT)
             InputsLYT.addSubview(inputsCNT)

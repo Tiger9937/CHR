@@ -189,7 +189,7 @@ class FORGETPASSWORD_DIVIDER_CNT:UIView {
     }
 }
 
-class FORGETPASSWORD_INPUTS_CNT:UIView{
+class FORGETPASSWORD_INPUTS_CNT:UIView , UITextFieldDelegate{
     // remove extar space after writing email
     
     private let EmailFild: UITextField = {
@@ -212,6 +212,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
         fild.isUserInteractionEnabled = true
         return fild
     }()
+   
     
     private let ReenterpasswordFild: UITextField = {
         let fild = UITextField()
@@ -314,6 +315,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
         styleInput(NewpasswordFild, placeholder: "Enter New password")
         styleInput(ReenterpasswordFild, placeholder: "Re Enter New password")
         [EmailFild , ReenterpasswordFild , VarifyButton , Informinglabel , LoginRedirect , NewpasswordFild , Coppylabel ].forEach{addSubview($0)}
+        NewpasswordFild.delegate = self
         NewpasswordFild.addTarget(self, action: #selector(PasswordTextChanged), for: .editingChanged)
         // Password field width options
         NormalPasswordConstraint = NewpasswordFild.trailingAnchor.constraint(
@@ -363,9 +365,10 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             VarifyButton.heightAnchor.constraint(equalToConstant: 50),
             VarifyButton.bottomAnchor.constraint(equalTo: bottomAnchor)
         ])
+        
+        
+        
     }
-    
-    
     
     private func styleInput(_ field: UITextField, placeholder: String) {
 
@@ -487,19 +490,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in
                 Coppylabel.isHidden = true
             }
-            
-            
-    }
-
-    //    Coppylabel.isHidden = false
-
-    //    NSLayoutConstraint.activate([
-
-    //      NewpasswordFild.trailingAnchor.constraint( equalTo: trailingAnchor ),
-
-    //    ])
-
-    //    Coppylabel.removeFromSuperview()
+        }
 
       }
         
@@ -528,6 +519,26 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
         }
         
        
+    }
+    
+    func textFieldDidChangeSelection(_ textField: UITextField){
+        if(NewpasswordFild.text != ""){
+            UIView.animate(withDuration: 0.35) {
+                self.NormalPasswordConstraint.isActive = false
+                self.CopyPasswordConstraint.isActive = true
+                Coppylabel.isHidden = false
+                self.layoutIfNeeded()
+            }
+        }else if(NewpasswordFild.text == ""){
+            UIView.animate(withDuration: 0.35) {
+                    CopyPasswordConstraint.isActive = false
+                    NormalPasswordConstraint.isActive = true
+                    self.layoutIfNeeded()
+                }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in
+                Coppylabel.isHidden = true
+            }
+        }
     }
 
 //        Coppylabel.isHidden = false
@@ -686,9 +697,9 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
                    }
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in
+                
                 onClickDelete?()
                 
-
             }
             
         }
@@ -696,7 +707,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
         
     }
 
-    class FORGETPASSWORD_AFTERCHOOSEACOUNT_INPUTS_CNT:UIView{
+    class FORGETPASSWORD_AFTERCHOOSEACOUNT_INPUTS_CNT:UIView , UITextFieldDelegate{
         
 
         //  MARK: CALL back
@@ -830,6 +841,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             NormalPasswordConstraint = Newfildpassword.trailingAnchor.constraint(
                 equalTo: trailingAnchor
             )
+            Newfildpassword.delegate = self
             CopyPasswordConstraint = Newfildpassword.trailingAnchor.constraint(
                 equalTo: trailingAnchor,
                 constant: -60
@@ -878,6 +890,7 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             ])
             
         }
+        
         
         private func styleInput(_ field: UITextField, placeholder: String) {
 
@@ -955,7 +968,6 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             }
             
         }
-        
         @objc private func PasswordTextChanged() {
             if(Newfildpassword.text != ""){
                 UIView.animate(withDuration: 0.35) {
@@ -988,7 +1000,6 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
         //    Coppylabel.removeFromSuperview()
 
         }
-        
         @objc private func HandelCoppy() {
 
             UIPasteboard.general.string = Newfildpassword.text
@@ -1015,7 +1026,27 @@ class FORGETPASSWORD_INPUTS_CNT:UIView{
             
         
         }
-
+        
+        
+        func textFieldDidChangeSelection(_ textField: UITextField){
+            if(Newfildpassword.text != ""){
+                UIView.animate(withDuration: 0.35) {
+                    self.NormalPasswordConstraint.isActive = false
+                    self.CopyPasswordConstraint.isActive = true
+                    Coppylabel.isHidden = false
+                    self.layoutIfNeeded()
+                }
+            }else if(Newfildpassword.text == ""){
+                UIView.animate(withDuration: 0.35) {
+                        CopyPasswordConstraint.isActive = false
+                        NormalPasswordConstraint.isActive = true
+                        self.layoutIfNeeded()
+                    }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { [self] in
+                    Coppylabel.isHidden = true
+                }
+            }
+        }
     }
 
 
